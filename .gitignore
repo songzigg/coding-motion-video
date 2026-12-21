@@ -1,0 +1,16 @@
+# 密钥与本地配置（绝不提交）
+.env
+.env.*
+!.env.example
+
+# 申请试用记录含个人信息
+logs/
+
+# Python / 系统
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# 临时文件
+_tmp*
+*.bak

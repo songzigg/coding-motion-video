@@ -1,0 +1,117 @@
+
+<!-- ===== 在线体验 · 视频生成 ===== -->
+<div id="view-studio" class="app-view" hidden>
+  <div class="st">
+    <aside class="st-side" aria-label="生成参数">
+      <div class="st-modes" role="tablist" aria-label="生成模式">
+        <button class="st-mode is-active" type="button" data-mode="free" role="tab"><span class="mono">MODE 01</span>自由生成</button>
+        <button class="st-mode" type="button" data-mode="course" role="tab"><span class="mono">MODE 02</span>课件讲解</button>
+        <button class="st-mode" type="button" data-mode="template" role="tab" title="竖屏 9:16"><span class="mono">MODE 03</span>竖屏生成<small>9:16</small></button>
+      </div>
+      <div class="st-scroll">
+        <div class="st-sec">
+          <div class="st-head"><span class="k">A</span><h3>时长<small>DURATION</small></h3>
+            <div class="r"><span class="st-dur" id="stDurVal"></span>自动<button class="st-switch" id="stDurAuto" type="button" role="switch" aria-checked="true" aria-label="自动时长"></button></div></div>
+          <input class="st-range" type="range" id="stDurRange" min="30" max="2700" step="15" value="105" disabled aria-label="目标时长">
+          <div class="st-ruler"><span>0:30</span><span>15:00</span><span>30:00</span><span>45:00</span></div>
+          <div class="st-tip" id="stDurTip"></div>
+        </div>
+        <div class="st-sec">
+          <div class="st-head"><span class="k">B</span><h3>数字人<small>AVATAR</small></h3>
+            <div class="r"><button class="st-switch" id="stAvatarOn" type="button" role="switch" aria-checked="false" aria-label="启用数字人"></button></div></div>
+          <div class="st-tip" id="stAvatarTip"></div>
+          <div class="st-avatars" id="stAvatars" hidden></div>
+          <div class="st-panel" id="stCustomAvatar" hidden>
+            <p>上传一张正面、清晰、光线均匀的半身或全身照（JPG / PNG / WEBP，不超过 10 MB），用作本次任务的临时数字人。</p>
+            <div class="st-av-rule" role="note"><i aria-hidden="true">!</i>请上传正面无遮挡半身/全身照；侧脸、遮挡面部（口罩、墨镜、手挡）、多人合照等可能导致生成效果不佳。</div>
+            <label class="st-drop" data-drop="avatar"><input type="file" id="stAvatarFile" accept=".jpg,.jpeg,.png,.webp" hidden>
+              <span class="t">点击或拖入照片</span><span class="s">JPG / PNG / WEBP · ≤ 10 MB · 自动上传至腾讯云 COS</span></label>
+            <div class="st-files" id="stAvatarState"></div>
+            <div class="st-seg" id="stGender" role="radiogroup" aria-label="形象类型">
+              <button type="button" data-g="" class="is-on">不指定</button><button type="button" data-g="female">女性</button><button type="button" data-g="male">男性</button><button type="button" data-g="cartoon">卡通</button>
+            </div>
+          </div>
+        </div>
+        <div class="st-sec">
+          <div class="st-head"><span class="k">C</span><h3>配音<small>VOICE</small></h3></div>
+          <div class="st-tip" id="stVoiceTip"></div>
+          <div class="st-chips" id="stVoices"></div>
+          <div class="st-panel" id="stClone" hidden>
+            <p>提供一段 10–30 秒本人清晰说话的录音（单人、安静环境、无背景音乐），WAV / MP3 / M4A 等格式，文件不超过 30 MB。</p>
+            <label class="st-drop" data-drop="voice"><input type="file" id="stCloneFile" accept=".wav,.mp3,.m4a,.aac,.ogg,.opus,.flac,.amr,.webm,.mp4,.mov,audio/*" hidden>
+              <span class="t">点击或拖入录音</span><span class="s">WAV / MP3 / M4A 等 · ≤ 30 MB · 自动上传至腾讯云 COS</span></label>
+            <div class="st-files" id="stCloneState"></div>
+            <label class="st-consent"><input type="checkbox" id="stConsent">录音是我本人的声音，或已获得声音主人的授权</label>
+          </div>
+        </div>
+        <div class="st-sec">
+          <div class="st-head"><span class="k">D</span><h3>素材<small>ASSETS</small></h3><div class="r mono" id="stFileCount">0 个</div></div>
+          <div class="st-tip" id="stFileTip"></div>
+          <label class="st-drop" data-drop="file"><input type="file" id="stFileInput" multiple hidden>
+            <span class="t">点击或拖入素材，可多选</span><span class="s" id="stFileHint">课件 / 文档 / 图片 / 视频 / 3D 模型 · 自动上传至腾讯云 COS</span></label>
+          <div class="st-files" id="stFileList"></div>
+        </div>
+        <div class="st-sec">
+          <details class="st-adv">
+            <summary><div class="st-head"><span class="k">E</span><h3>高级设置<small>ADVANCED</small></h3><div class="r"></div></div></summary>
+            <label class="field"><span>模型</span><input id="stModel" value="wand-vega-motion-1.0-lite"></label>
+            <label class="field"><span>应用 ID（按账号要求填写）</span><input id="stAppid" type="number" min="1" max="4294967295" placeholder="可选"></label>
+            <label class="field"><span>完成回调地址（域名须已登记）</span><input id="stCallback" type="url" placeholder="https://example.com/callback"></label>
+            <label class="field"><span>自定义任务 ID</span><input id="stTaskId" placeholder="留空自动生成"></label>
+          </details>
+        </div>
+      </div>
+      <div class="st-composer">
+        <textarea id="stPrompt" maxlength="6000" aria-label="视频描述"></textarea>
+        <div class="st-cfoot">
+          <select id="stRes" aria-label="分辨率"><option value="1080p" selected>1080P</option></select>
+          <span class="st-count" id="stCount">0 / 6000</span>
+          <button class="btn btn-primary btn-sm st-go" id="stGo" type="button" title="⌘ / Ctrl + Enter">生成成片</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="st-main" aria-label="生成结果">
+      <div class="st-bar">
+        <div class="slate"><span class="sc">SC 00</span><span class="sc-line"></span><span>Playground · 生成结果</span></div>
+        <div class="r"><a class="btn btn-ghost btn-sm" href="#/tasks">全部任务</a></div>
+      </div>
+      <div class="st-body" id="stBody"></div>
+      <div class="st-foot"><span>内容由人工智能模型生成，不代表平台立场</span></div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== 在线体验 · 任务管理 ===== -->
+<div id="view-tasks" class="app-view" hidden>
+  <div class="tk-view">
+    <div class="tk-wrap">
+      <div class="tk-head">
+        <div>
+          <div class="slate"><span class="sc">SC 00</span><span class="sc-line"></span><span>Tasks</span></div>
+          <h2>任务管理，<em>每一条都可追溯。</em></h2>
+        </div>
+        <form class="tk-lookup" id="tkLookup">
+          <label class="field"><input id="tkLookupId" placeholder="输入平台任务 ID 查询（可查非本机提交的任务）" aria-label="任务 ID"></label>
+          <button class="btn btn-ghost btn-sm" type="submit">查询</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="tkRefresh">刷新</button>
+        </form>
+      </div>
+      <div class="tk-filters" id="tkFilters">
+        <button class="is-active" type="button" data-f="all"><span class="mono">00</span>全部</button>
+        <button type="button" data-f="free"><span class="mono">01</span>自由生成</button>
+        <button type="button" data-f="course"><span class="mono">02</span>课件讲解</button>
+        <button type="button" data-f="template"><span class="mono">03</span>竖屏生成</button>
+        <span class="cnt" id="tkCount">0 TASKS</span>
+      </div>
+      <div class="tk-table" id="tkTable"></div>
+      <div class="tk-meta" id="tkPath"></div>
+      <div class="tk-raw" id="tkRaw" hidden>
+        <div class="bar"><span>RESPONSE · 接口返回</span><button class="btn btn-ghost btn-sm" type="button" id="tkRawClose" style="height:28px">收起</button></div>
+        <pre id="tkRawPre"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="st-toast" id="stToast" role="status" aria-live="polite"></div>
