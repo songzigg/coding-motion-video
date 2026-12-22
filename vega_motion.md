@@ -71,7 +71,7 @@ bash tools/make_showreel.sh
 参考视频（MP4/MOV/M4V/WEBM/MKV/AVI/FLV/WMV/3GP/TS/MPG/MPEG）≤ 200 MB、≤ 600 秒最多 1 个。
 课件模式须上传 PPT/PPTX/PDF 主课件。
 提示词最多 6000 字，目标时长 30–2700 秒，分辨率 1080p。
-「竖屏生成」（MODE 03）提交 `mode=0` + `aspect=9:16` 竖屏，不传 `template`；命令行用 `--aspect 9:16` 即可。
+竖屏不再单列模式：网页在输入框下方切换画幅（16:9 / 9:16），两种模式均可用，提交 `aspect=9:16`（课件讲解为 `mode=2` + `aspect=9:16`）；命令行用 `--aspect 9:16` 即可。
 ### 申请试用记录
 
 产品页「申请试用」表单提交到本地服务 `/api/apply`，每条申请追加一行 JSON（JSON Lines）到

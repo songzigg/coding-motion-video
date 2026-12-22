@@ -6,7 +6,6 @@
       <div class="st-modes" role="tablist" aria-label="生成模式">
         <button class="st-mode is-active" type="button" data-mode="free" role="tab"><span class="mono">MODE 01</span>自由生成</button>
         <button class="st-mode" type="button" data-mode="course" role="tab"><span class="mono">MODE 02</span>课件讲解</button>
-        <button class="st-mode" type="button" data-mode="template" role="tab" title="竖屏 9:16"><span class="mono">MODE 03</span>竖屏生成<small>9:16</small></button>
       </div>
       <div class="st-scroll">
         <div class="st-sec">
@@ -51,7 +50,7 @@
             <span class="t">点击或拖入素材，可多选</span><span class="s" id="stFileHint">课件 / 文档 / 图片 / 视频 / 3D 模型 · 自动上传至腾讯云 COS</span></label>
           <div class="st-files" id="stFileList"></div>
         </div>
-        <div class="st-sec">
+        <div class="st-sec" hidden>
           <details class="st-adv">
             <summary><div class="st-head"><span class="k">E</span><h3>高级设置<small>ADVANCED</small></h3><div class="r"></div></div></summary>
             <label class="field"><span>模型</span><input id="stModel" value="wand-vega-motion-1.0-lite"></label>
@@ -62,9 +61,12 @@
         </div>
       </div>
       <div class="st-composer">
+        <div class="st-tpls" id="stTpls" role="listbox" aria-label="模板提示词"></div>
         <textarea id="stPrompt" maxlength="6000" aria-label="视频描述"></textarea>
         <div class="st-cfoot">
           <select id="stRes" aria-label="分辨率"><option value="1080p" selected>1080P</option></select>
+          <select id="stAspect" aria-label="画幅"><option value="16:9" selected>16:9 横屏</option><option value="9:16">9:16 竖屏</option></select>
+          <span class="st-todo" id="stTodo" aria-live="polite"></span>
           <span class="st-count" id="stCount">0 / 6000</span>
           <button class="btn btn-primary btn-sm st-go" id="stGo" type="button" title="⌘ / Ctrl + Enter">生成成片</button>
         </div>
@@ -101,7 +103,6 @@
         <button class="is-active" type="button" data-f="all"><span class="mono">00</span>全部</button>
         <button type="button" data-f="free"><span class="mono">01</span>自由生成</button>
         <button type="button" data-f="course"><span class="mono">02</span>课件讲解</button>
-        <button type="button" data-f="template"><span class="mono">03</span>竖屏生成</button>
         <span class="cnt" id="tkCount">0 TASKS</span>
       </div>
       <div class="tk-table" id="tkTable"></div>

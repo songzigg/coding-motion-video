@@ -83,7 +83,8 @@
       window.scrollTo({top:0, behavior:'instant'});
       const params = new URLSearchParams(query || '');
       if(name === 'studio'){
-        if(params.get('mode') === 'course' || params.get('mode') === 'template') setMode(params.get('mode'));
+        if(params.get('mode') === 'course') setMode('course');
+        if(params.get('mode') === 'template' || params.get('aspect') === '9:16') setAspect('9:16');   // 兼容旧链接：竖屏已并入画幅切换
         if(params.has('tpl')) applyInspire(params.get('tpl'));
         if(params.toString()) history.replaceState(null, '', '#/studio');
       }
@@ -111,7 +112,7 @@
   });
 
   /* ---------- 创作台状态 ---------- */
-  const state = {mode:'free', durAuto:true, avatarOn:false, avatar:'f_teacher', gender:'', voice:'auto'};
+  const state = {mode:'free', aspect:'16:9', durAuto:true, avatarOn:false, avatar:'f_teacher', gender:'', voice:'auto'};
   /* ---------- 本地上传 → 腾讯云 COS ---------- */
   const MB = 1e6;
   const LIMITS = {
@@ -265,7 +266,28 @@
       renderUploads();
     }
   });
-  const updateCount = () => { $('stCount').textContent = `${$('stPrompt').value.length} / 6000`; };
+  /* 模板提示词：药丸卡片选择后填入内容框，【】为待替换占位，不替换也可直接提交 */
+  const TEMPLATES = [
+    {name:'通用模板', icon:'<path d="M12 3l2.7 5.8 6.3.9-4.5 4.4 1.1 6.4L12 17l-5.6 3 1.1-6.4L3 9.7l6.3-.9z"/>',
+     prompt:'一个【主题/内容类型】讲解视频，使用附件提供的【核心素材：PPT高清截图、LOGO、图表等】作为核心素材，按照【素材原有顺序 / 讲稿顺序】逐页制作镜头，时长【X分钟 / 跟随内容自适应】。风格：【风格关键词，如正式汇报、沉稳大气】，主色根据【PPT色调 / 品牌VI】确定。要求：镜头缓慢推镜/平移，淡入平滑转场，镜头之间穿插【相关写实实拍素材】，画中画融合，数据页面延长停留并配合高亮强调。面向【目标受众】，语气「【语气描述，如亲切自然、像行业专家做介绍】」，每页先概括再展开，重点内容配合高亮讲解，开篇点题【核心主张 / 一句话定位】，结尾做「一段小结」，讲清【总结要点：价值与下一步】。'}
+  ];
+  function renderTpls(){
+    $('stTpls').innerHTML = TEMPLATES.map((t, i) => `
+      <button type="button" class="tpl" data-tpl="${i}" role="option" aria-label="模板：${t.name}"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg></span><b>${t.name}</b></button>`).join('');
+  }
+  function applyTpl(i){
+    const t = TEMPLATES[i]; if(!t) return;
+    $('stPrompt').value = t.prompt; updateCount(); $('stPrompt').focus();
+    toast(`已填入「${t.name}」模板，请把【待填】部分替换为具体内容`);
+  }
+  $('stTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if(b) applyTpl(Number(b.dataset.tpl)); });
+
+  const updateCount = () => {
+    const v = $('stPrompt').value;
+    $('stCount').textContent = `${v.length} / 6000`;
+    const n = (v.match(/__[^_]+__|【[^【】]+】/g) || []).length;   // 模板占位符计数（【】与 __ __ 两种写法），全部替换后提示消失
+    $('stTodo').textContent = n ? `${n} 处待填` : '';
+  };
 
   function renderAvatars(){
     const url = uploads.avatar?.localUrl || uploads.avatar?.url || '';
@@ -319,8 +341,8 @@
     $('stAvatarTip').textContent = course ? '默认课件在左、讲师在右，不遮挡课件；也可以在描述里写明位置。' : '默认以小窗出现在画面右下角；也可以在描述里写明位置。';
     $('stVoiceTip').textContent = course ? '自动适配：根据内容匹配音色。点 ▶ 试听。' : '自动适配：讲解、科普类内容配默认女声；片头、动效、氛围短片不配音。点 ▶ 试听。';
     $('stFileTip').textContent = course ? '必填：上传 PPT / PPTX / PDF 主课件，保留原页面逐页讲解；还可附加其他参考素材。' : '可选：课件文档 ≤ 40 MB 最多 5 个、TXT/MD ≤ 2 MB 最多 5 个、图片 ≤ 10 MB 最多 10 张、3D 模型 ≤ 40 MB 最多 3 个、视频 ≤ 200 MB 且 ≤ 600 秒最多 1 个。';
-    $('stPrompt').placeholder = course ? '补充讲解语气、受众和重点。例如：面向初二，语气亲切，结尾做一段小结。\n（可留空，默认逐页讲解课件）' : mode === 'template' ? '输入要生成的竖屏（9:16）内容。例如：\n做一条 30 秒手机竖屏短视频，介绍新品咖啡机的三个卖点\n把上传的文章做成 1 分钟竖屏科普' : '输入要生成的内容。例如：\n讲解勾股定理，面向初二学生，配一道例题\n把上传的文章做成 1 分钟科普视频';
-    const badge = document.querySelector('#stBody .monitor-top .badge.is-aspect'); if(badge) badge.textContent = mode === 'template' ? '9:16' : '16:9';
+    $('stPrompt').placeholder = course ? '补充讲解语气、受众和重点。例如：面向初二，语气亲切，结尾做一段小结。\n（可留空，默认逐页讲解课件）' : '输入要生成的内容。例如：\n讲解勾股定理，面向初二学生，配一道例题\n做一条 30 秒手机竖屏（9:16）短视频，介绍新品咖啡机的三个卖点\n把上传的文章做成 1 分钟科普视频';
+    const badge = document.querySelector('#stBody .monitor-top .badge.is-aspect'); if(badge) badge.textContent = state.aspect;
     renderVoices();
   }
   function applyInspire(key){
@@ -330,6 +352,14 @@
     $('stPrompt').value = t.prompt; updateCount(); $('stPrompt').focus();
     toast(`已填入「${t.name}」示例，可修改后生成`);
   }
+
+  /* 画幅切换：16:9 / 9:16，独立于生成模式，两种模式都可用 */
+  function setAspect(a){
+    state.aspect = a;
+    $('stAspect').value = a;
+    const badge = document.querySelector('#stBody .monitor-top .badge.is-aspect'); if(badge) badge.textContent = a;
+  }
+  $('stAspect').addEventListener('change', () => setAspect($('stAspect').value));
 
   document.querySelectorAll('.st-mode').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
   $('stDurAuto').addEventListener('click', () => { state.durAuto = !state.durAuto; syncDuration(); });
@@ -370,7 +400,7 @@
     for(const g of FILE_GROUPS){ const n = files.filter(f => groupOf(f.name || f.url) === g).length; if(n > g.max) throw new Error(`${g.name}最多 ${g.max} 个（当前 ${n} 个）`); }
     if(course && !files.some(f => hasExt(f.name || f.url, 'pptx?|pdf'))) throw new Error('课件讲解须上传 PPT / PPTX / PDF 主课件');
     const data = {
-      prompt, type: 0, mode: course ? 2 : 0, aspect: state.mode === 'template' ? '9:16' : '16:9',   // 竖屏生成 = mode 0 + 竖屏 9:16，不传 template
+      prompt, type: 0, mode: course ? 2 : 0, aspect: state.aspect,
       resolution: $('stRes').value,
       target_seconds: state.durAuto ? null : Number($('stDurRange').value),
       model: $('stModel').value.trim(), appid: $('stAppid').value.trim(),
@@ -419,9 +449,9 @@
   // 接口返回的 message（如「正在制作视频画面 (Creating video scenes)」、失败原因）；成功时接口只回 success，改显示「已完成」
   const msgOf = r => { const m = typeof r?.message === 'string' ? r.message.trim() : ''; return m && m.toLowerCase() !== 'success' ? m : ''; };
   const pill = s => `<span class="st-pill ${pillCls(s)}"><i></i>${esc(statusText(s))}</span>`;
-  // 按请求判断模式：mode 2 = 课件讲解；竖屏 9:16（或历史上的 mode 1）= 竖屏生成；其余 = 自由生成
-  const modeKey = req => Number(req?.mode) === 2 ? 'course' : (req?.aspect === '9:16' || Number(req?.mode) === 1 ? 'template' : 'free');
-  const modeText = req => ({course: '课件讲解', template: '竖屏生成', free: '自由生成'})[modeKey(req)];
+  // 按请求判断模式：mode 2 = 课件讲解，其余 = 自由生成；画幅（16:9/9:16）独立于模式，在标签里单独展示
+  const modeKey = req => Number(req?.mode) === 2 ? 'course' : 'free';
+  const modeText = req => ({course: '课件讲解', free: '自由生成'})[modeKey(req)];
   const videoOf = r => { const u = r?.status === 'SUCCEEDED' ? r?.result?.video_url : null; return typeof u === 'string' && /^https:\/\//i.test(u) ? u : null; };
   const expired = r => { const t = r?.result?.video_url_expires_at; return Boolean(t && Date.now() >= Number(t) * 1000 - 60000); };
   const posterOf = r => { const u = r?.result?.poster_url; return typeof u === 'string' && /^https:\/\//i.test(u) && !expired(r) ? u : ''; };
@@ -434,7 +464,7 @@
   }
   const startAt = row => { const c = row.latest_response?.created_at; return c ? Number(c) * 1000 : (Date.parse(row.submitted_at) || Date.now()); };
   function tagsOf(req){
-    const t = [modeText(req), (req.resolution || '1080p').toUpperCase(), ...(req.aspect === '9:16' ? ['9:16'] : []), req.target_seconds ? fmtDur(req.target_seconds) : '时长自动'];
+    const t = [modeText(req), (req.resolution || '1080p').toUpperCase(), ...((req.aspect === '9:16' || Number(req?.mode) === 1) ? ['9:16'] : []), req.target_seconds ? fmtDur(req.target_seconds) : '时长自动'];
     if(req.avatar) t.push('数字人 · ' + (avatarName[req.avatar] || req.avatar));
     if(req.avatar_image) t.push('数字人 · 自定义形象');
     if(req.narration === 'off') t.push('不配音');
@@ -450,7 +480,7 @@
     $('stBody').innerHTML = `
       <div class="st-stage">
         <div class="monitor">
-          <div class="monitor-top"><span>SC <b>00</b> · 等待输入</span><span class="mono">00:00:00</span><span class="badge is-aspect">${state.mode === 'template' ? '9:16' : '16:9'}</span></div>
+          <div class="monitor-top"><span>SC <b>00</b> · 等待输入</span><span class="mono">00:00:00</span><span class="badge is-aspect">${state.aspect}</span></div>
           <div class="st-screen"><i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i>
             <div class="st-standby"><span class="k"><i></i>STANDBY</span><h3>Every frame counts.</h3>
               <p>${LIVE ? '在左侧选择模式与参数，描述你想要的视频，几分钟后成片会在这里播放。' : '当前为静态预览，运行 python3 tools/vega_motion_web.py 后即可在线生成。'}</p></div>
@@ -595,6 +625,7 @@
   function refill(row){
     const req = row.request || {};
     setMode(modeKey(req));
+    setAspect(req.aspect === '9:16' || Number(req.mode) === 1 ? '9:16' : '16:9');   // 兼容历史上 mode 1 的竖屏任务
     $('stPrompt').value = req.prompt || ''; updateCount();
     const asDone = (url, name) => ({id: ++uid, url, name: name || baseName(url), status: 'done'});
     uploads.files = (Array.isArray(req.files) ? req.files : []).filter(f => f?.url).map(f => asDone(f.url, f.name));
@@ -712,7 +743,7 @@
       if(latest && !TERMINAL.includes(latest.status) && !current) showTask(latest);   // 继续跟踪未完成任务
     } catch(_){ el.className = 'svc err'; el.lastChild.textContent = '本机服务异常'; }
   }
-  renderAvatars(); setMode('free'); syncDuration(); updateCount(); renderStandby();
+  renderAvatars(); renderTpls(); setMode('free'); syncDuration(); updateCount(); renderStandby();
   route(); checkService(); checkCos();
   /* ---------- 底部 CTA 集锦：进入视口才加载播放，离开暂停；减少动态效果时只显示封面 ---------- */
   const reel = document.getElementById('ctaReel');
