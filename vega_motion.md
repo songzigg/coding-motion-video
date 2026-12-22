@@ -72,6 +72,10 @@ bash tools/make_showreel.sh
 课件模式须上传 PPT/PPTX/PDF 主课件。
 提示词最多 6000 字，目标时长 30–2700 秒，分辨率 1080p。
 竖屏不再单列模式：网页在输入框下方切换画幅（16:9 / 9:16），两种模式均可用，提交 `aspect=9:16`（课件讲解为 `mode=2` + `aspect=9:16`）；命令行用 `--aspect 9:16` 即可。
+文字脑图（`mode=3`）：同一提交接口，`formats` 选 `json / xml / yaml / xmind`（数组，缺省 `["json"]`），可多选；
+可上传 1 个参考文件（TXT / MD ≤ 2 MB，PDF / Word / PPT ≤ 40 MB），此时提示词可留空、自动总结；
+查询结果返回各格式 `<format>_url`（实时预签名）与 `url_expires_at`，过期后重新查询即得新链接。
+命令行：`python3 tools/vega_motion.py submit '主题或原文' --mode 3 --format xml --format json`。
 ### 申请试用记录
 
 产品页「申请试用」表单提交到本地服务 `/api/apply`，每条申请追加一行 JSON（JSON Lines）到

@@ -63,34 +63,39 @@ def request(method, url, payload=None):
 
 
 def submit(args):
+    mindmap = args.mode == 3
     payload = {
         "model": args.model,
         "type": args.type,
         "mode": args.mode,
         "task_id": args.client_task_id or f"motion-{uuid4().hex[:12]}",
         "prompt": args.prompt,
-        "target_seconds": args.seconds,
-        "resolution": args.resolution,
-        "aspect": args.aspect,
     }
+    if args.formats:
+        payload["formats"] = args.formats
+    if not mindmap:
+        payload["target_seconds"] = args.seconds
+        payload["resolution"] = args.resolution
+        payload["aspect"] = args.aspect
     if args.appid is not None:
         payload["appid"] = args.appid
     if args.files:
         payload["files"] = [{"url": url} for url in args.files]
-    if args.narration:
-        payload["narration"] = args.narration
-    if args.voice:
-        payload["voice"] = args.voice
-    if args.avatar:
-        payload["avatar"] = args.avatar
-    if args.voice_sample:
-        if not args.voice_consent:
-            raise ValueError("使用 --voice-sample 须同时传 --voice-consent，确认本人声音或已获授权")
-        payload["voice_sample"] = {"url": args.voice_sample, "consent": True}
-    if args.avatar_image:
-        payload["avatar_image"] = {"url": args.avatar_image}
-        if args.avatar_gender:
-            payload["avatar_image"]["gender"] = args.avatar_gender
+    if not mindmap:
+        if args.narration:
+            payload["narration"] = args.narration
+        if args.voice:
+            payload["voice"] = args.voice
+        if args.avatar:
+            payload["avatar"] = args.avatar
+        if args.voice_sample:
+            if not args.voice_consent:
+                raise ValueError("使用 --voice-sample 须同时传 --voice-consent，确认本人声音或已获授权")
+            payload["voice_sample"] = {"url": args.voice_sample, "consent": True}
+        if args.avatar_image:
+            payload["avatar_image"] = {"url": args.avatar_image}
+            if args.avatar_gender:
+                payload["avatar_image"]["gender"] = args.avatar_gender
     if args.callback_url:
         payload["callback_url"] = args.callback_url
     result = submit_task(payload)
@@ -121,28 +126,54 @@ FILE_GROUPS = (
 )
 
 
+# 文字脑图（mode=3）输出格式：formats 数组，缺省 ["json"]
+MINDMAP_FORMATS = ("json", "xml", "yaml", "xmind")
+# 脑图模式参考素材：单任务最多 1 个；TXT/MD ≤ 2 MB，文档类 ≤ 40 MB（大小在提交前由上传方校验）
+MINDMAP_FILE_EXTS = {".txt", ".md", ".pdf", ".doc", ".docx", ".ppt", ".pptx"}
+MINDMAP_TEXT_EXTS = {".txt", ".md"}
+
+
 def validate_payload(payload):
     prompt = payload.get("prompt")
+    mode = payload.get("mode", 0)
     if not isinstance(prompt, str) or not prompt.strip() or len(prompt.strip()) > 6000:
-        raise ValueError("提示词须为 1–6000 个字符")
+        if not (mode == 3 and payload.get("files")):   # 脑图模式上传了素材时提示词可留空，自动总结
+            raise ValueError("提示词须为 1–6000 个字符")
     task_id = payload.get("task_id")
     if not isinstance(task_id, str) or not 1 <= len(task_id) <= 128 or any(ord(c) < 32 for c in task_id):
         raise ValueError("任务 ID 须为 1–128 个字符且不能包含控制字符")
     seconds = payload.get("target_seconds")
     if seconds is not None and (type(seconds) is not int or not 30 <= seconds <= 2700):
         raise ValueError("目标时长须为 30–2700 秒")
-    if payload.get("type", 0) != 0 or payload.get("mode", 0) not in (0, 1, 2):
-        raise ValueError("type 仅支持 0；mode 仅支持 0、1、2")
-    if payload.get("resolution", "1080p") != "1080p":
-        raise ValueError("分辨率仅支持 1080p")
-    if payload.get("aspect", "16:9") not in ("16:9", "9:16"):
-        raise ValueError("画幅仅支持 16:9、9:16")
-    if payload.get("narration") not in (None, "auto", "on", "off"):
-        raise ValueError("旁白仅支持 auto、on、off")
-    if payload.get("narration") == "off" and (payload.get("voice") or payload.get("avatar") or payload.get("voice_sample") or payload.get("avatar_image")):
-        raise ValueError("关闭旁白时不能设置音色或数字人")
-    if payload.get("voice") and payload.get("voice_sample") or payload.get("avatar") and payload.get("avatar_image"):
-        raise ValueError("系统音色/样本音色、系统数字人/图片数字人不可同时设置")
+    if payload.get("type", 0) != 0 or mode not in (0, 1, 2, 3):
+        raise ValueError("type 仅支持 0；mode 仅支持 0、1、2、3")
+    if mode == 3:
+        # 文字脑图：校验输出格式；忽略视频专属字段，不传给平台
+        formats = payload.get("formats")
+        if formats is None:
+            payload["formats"] = ["json"]
+        elif (not isinstance(formats, list) or not formats
+              or not all(isinstance(f, str) and f in MINDMAP_FORMATS for f in formats)):
+            raise ValueError("脑图输出格式仅支持 json、xml、yaml、xmind")
+        else:
+            payload["formats"] = list(dict.fromkeys(formats))
+        for key in ("resolution", "aspect", "target_seconds", "narration", "voice", "avatar",
+                    "voice_sample", "avatar_image"):
+            payload.pop(key, None)
+    else:
+        formats = payload.get("formats")
+        if formats is not None:
+            raise ValueError("formats 仅在文字脑图（mode=3）时可用")
+        if payload.get("resolution", "1080p") != "1080p":
+            raise ValueError("分辨率仅支持 1080p")
+        if payload.get("aspect", "16:9") not in ("16:9", "9:16"):
+            raise ValueError("画幅仅支持 16:9、9:16")
+        if payload.get("narration") not in (None, "auto", "on", "off"):
+            raise ValueError("旁白仅支持 auto、on、off")
+        if payload.get("narration") == "off" and (payload.get("voice") or payload.get("avatar") or payload.get("voice_sample") or payload.get("avatar_image")):
+            raise ValueError("关闭旁白时不能设置音色或数字人")
+        if payload.get("voice") and payload.get("voice_sample") or payload.get("avatar") and payload.get("avatar_image"):
+            raise ValueError("系统音色/样本音色、系统数字人/图片数字人不可同时设置")
     sample = payload.get("voice_sample")
     if sample is not None:
         if not isinstance(sample, dict) or not str(sample.get("url", "")).startswith("https://"):
@@ -161,17 +192,23 @@ def validate_payload(payload):
     files = payload.get("files", [])
     if not isinstance(files, list):
         raise ValueError("files 须为数组")
+    if mode == 3 and len(files) > 1:
+        raise ValueError("文字脑图最多上传 1 个参考文件")
     counts = {}
     for file in files:
         if not isinstance(file, dict) or not isinstance(file.get("url"), str) or not file["url"].startswith("https://"):
             raise ValueError("参考素材须提供 HTTPS 直链")
         ext = Path(str(file.get("name") or file["url"]).split("?", 1)[0].split("#", 1)[0]).suffix.lower()
-        group = next((g for g in FILE_GROUPS if ext in g[1]), None)
-        if group is None:
-            raise ValueError(f"不支持的参考素材类型：{ext or '（无后缀）'}")
-        counts[group[0]] = counts.get(group[0], 0) + 1
-        if counts[group[0]] > group[2]:
-            raise ValueError(f"{group[0]}最多 {group[2]} 个")
+        if mode == 3:
+            if ext not in MINDMAP_FILE_EXTS:
+                raise ValueError("脑图参考文件仅支持 TXT、MD、PDF、Word、PPT")
+        else:
+            group = next((g for g in FILE_GROUPS if ext in g[1]), None)
+            if group is None:
+                raise ValueError(f"不支持的参考素材类型：{ext or '（无后缀）'}")
+            counts[group[0]] = counts.get(group[0], 0) + 1
+            if counts[group[0]] > group[2]:
+                raise ValueError(f"{group[0]}最多 {group[2]} 个")
     if payload.get("mode") == 2 and not any(str(f.get("name") or f.get("url", "")).split("?", 1)[0].lower().endswith((".ppt", ".pptx", ".pdf")) for f in files):
         raise ValueError("课件讲解模式须提供 PPT、PPTX 或 PDF 主课件")
 
@@ -213,7 +250,9 @@ def main():
     create.add_argument("--client-task-id", default=None, help="请求中的自定义 task_id")
     create.add_argument("--model", default="wand-vega-motion-1.0-lite")
     create.add_argument("--type", type=int, default=0)
-    create.add_argument("--mode", type=int, default=0)
+    create.add_argument("--mode", type=int, default=0, help="0 自由生成 / 2 课件讲解 / 3 文字脑图")
+    create.add_argument("--format", dest="formats", action="append",
+                        choices=MINDMAP_FORMATS, help="脑图输出格式（mode=3），可重复传入；缺省 json")
     create.add_argument("--seconds", type=int, default=30)
     create.add_argument("--resolution", default="1080p")
     create.add_argument("--aspect", default="16:9")

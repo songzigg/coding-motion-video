@@ -6,16 +6,17 @@
       <div class="st-modes" role="tablist" aria-label="生成模式">
         <button class="st-mode is-active" type="button" data-mode="free" role="tab"><span class="mono">MODE 01</span>自由生成</button>
         <button class="st-mode" type="button" data-mode="course" role="tab"><span class="mono">MODE 02</span>课件讲解</button>
+        <button class="st-mode" type="button" data-mode="mindmap" role="tab"><span class="mono">MODE 03</span>文字脑图</button>
       </div>
       <div class="st-scroll">
-        <div class="st-sec">
+        <div class="st-sec" id="secDur">
           <div class="st-head"><span class="k">A</span><h3>时长<small>DURATION</small></h3>
             <div class="r"><span class="st-dur" id="stDurVal"></span>自动<button class="st-switch" id="stDurAuto" type="button" role="switch" aria-checked="true" aria-label="自动时长"></button></div></div>
           <input class="st-range" type="range" id="stDurRange" min="30" max="2700" step="15" value="105" disabled aria-label="目标时长">
           <div class="st-ruler"><span>0:30</span><span>15:00</span><span>30:00</span><span>45:00</span></div>
           <div class="st-tip" id="stDurTip"></div>
         </div>
-        <div class="st-sec">
+        <div class="st-sec" id="secAvatar">
           <div class="st-head"><span class="k">B</span><h3>数字人<small>AVATAR</small></h3>
             <div class="r"><button class="st-switch" id="stAvatarOn" type="button" role="switch" aria-checked="false" aria-label="启用数字人"></button></div></div>
           <div class="st-tip" id="stAvatarTip"></div>
@@ -31,7 +32,7 @@
             </div>
           </div>
         </div>
-        <div class="st-sec">
+        <div class="st-sec" id="secVoice">
           <div class="st-head"><span class="k">C</span><h3>配音<small>VOICE</small></h3></div>
           <div class="st-tip" id="stVoiceTip"></div>
           <div class="st-chips" id="stVoices"></div>
@@ -62,12 +63,16 @@
       </div>
       <div class="st-composer">
         <div class="st-tpls" id="stTpls" role="listbox" aria-label="模板提示词"></div>
-        <textarea id="stPrompt" maxlength="6000" aria-label="视频描述"></textarea>
+        <div class="st-box">
+          <textarea id="stPrompt" maxlength="6000" aria-label="视频描述"></textarea>
+          <span class="st-count" id="stCount">0 / 6000</span>
+        </div>
+        <p class="mm-hint" id="mmHint" hidden>已上传文档时可留空，默认总结成层级脑图</p>
+        <div class="st-fmts" id="stFmts" role="group" aria-label="脑图输出格式" hidden></div>
         <div class="st-cfoot">
           <select id="stRes" aria-label="分辨率"><option value="1080p" selected>1080P</option></select>
           <select id="stAspect" aria-label="画幅"><option value="16:9" selected>16:9 横屏</option><option value="9:16">9:16 竖屏</option></select>
           <span class="st-todo" id="stTodo" aria-live="polite"></span>
-          <span class="st-count" id="stCount">0 / 6000</span>
           <button class="btn btn-primary btn-sm st-go" id="stGo" type="button" title="⌘ / Ctrl + Enter">生成成片</button>
         </div>
       </div>
@@ -103,6 +108,7 @@
         <button class="is-active" type="button" data-f="all"><span class="mono">00</span>全部</button>
         <button type="button" data-f="free"><span class="mono">01</span>自由生成</button>
         <button type="button" data-f="course"><span class="mono">02</span>课件讲解</button>
+        <button type="button" data-f="mindmap"><span class="mono">03</span>文字脑图</button>
         <span class="cnt" id="tkCount">0 TASKS</span>
       </div>
       <div class="tk-table" id="tkTable"></div>

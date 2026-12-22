@@ -83,7 +83,7 @@
       window.scrollTo({top:0, behavior:'instant'});
       const params = new URLSearchParams(query || '');
       if(name === 'studio'){
-        if(params.get('mode') === 'course') setMode('course');
+        if(params.get('mode') === 'course' || params.get('mode') === 'mindmap') setMode(params.get('mode'));
         if(params.get('mode') === 'template' || params.get('aspect') === '9:16') setAspect('9:16');   // 兼容旧链接：竖屏已并入画幅切换
         if(params.has('tpl')) applyInspire(params.get('tpl'));
         if(params.toString()) history.replaceState(null, '', '#/studio');
@@ -112,7 +112,7 @@
   });
 
   /* ---------- 创作台状态 ---------- */
-  const state = {mode:'free', aspect:'16:9', durAuto:true, avatarOn:false, avatar:'f_teacher', gender:'', voice:'auto'};
+  const state = {mode:'free', aspect:'16:9', formats:['xmind'], durAuto:true, avatarOn:false, avatar:'f_teacher', gender:'', voice:'auto'};
   /* ---------- 本地上传 → 腾讯云 COS ---------- */
   const MB = 1e6;
   const LIMITS = {
@@ -211,6 +211,12 @@
     if(!cosReady){ toast('未配置腾讯云 COS，无法上传', true); return; }
     for(const file of list){
       try { checkFile(file, kind); } catch(e){ toast(e.message, true); continue; }
+      if(kind === 'file' && state.mode === 'mindmap'){
+        // 脑图模式：仅 TXT / MD / PDF / Word / PPT，最多 1 个（大小上限由 checkFile 按 LIMITS 校验：TXT/MD 2 MB、文档 40 MB）
+        const MIND_EXTS = ['txt', 'md', 'pdf', 'doc', 'docx', 'ppt', 'pptx'];
+        if(!MIND_EXTS.includes(extOf(file.name))){ toast('脑图参考文件仅支持 TXT、MD、PDF、Word、PPT', true); continue; }
+        if(uploads.files.length >= 1){ toast('文字脑图最多上传 1 个参考文件，请先移除已有的', true); continue; }
+      }
       if(kind === 'file'){
         const g = groupOf(file.name), n = uploads.files.filter(f => groupOf(f.name) === g).length;
         if(n >= g.max){ toast(`${g.name}最多 ${g.max} 个`, true); continue; }
@@ -334,17 +340,40 @@
   }
   function setMode(mode){
     state.mode = mode;
-    const course = mode === 'course';
+    const course = mode === 'course', mind = mode === 'mindmap';
     document.querySelectorAll('.st-mode').forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
     if(course && state.voice === 'off') state.voice = 'auto';
+    // 文字脑图：无时长/数字人/配音/分辨率/画幅概念，隐藏视频专属参数区；其他模式正常显示
+    $('secDur').hidden = mind; $('secAvatar').hidden = mind; $('secVoice').hidden = mind;
+    $('stRes').hidden = mind; $('stAspect').hidden = mind; $('stFmts').hidden = !mind;
+    $('stGo').textContent = mind ? '生成脑图' : '生成成片';
     $('stDurTip').textContent = course ? '最短 30 秒。自动：讲完整份课件（约每页 20–40 秒）；指定时长较短时只讲前几页。' : '最长 45 分钟，实际时长会有 ±20% 浮动。';
     $('stAvatarTip').textContent = course ? '默认课件在左、讲师在右，不遮挡课件；也可以在描述里写明位置。' : '默认以小窗出现在画面右下角；也可以在描述里写明位置。';
     $('stVoiceTip').textContent = course ? '自动适配：根据内容匹配音色。点 ▶ 试听。' : '自动适配：讲解、科普类内容配默认女声；片头、动效、氛围短片不配音。点 ▶ 试听。';
-    $('stFileTip').textContent = course ? '必填：上传 PPT / PPTX / PDF 主课件，保留原页面逐页讲解；还可附加其他参考素材。' : '可选：课件文档 ≤ 40 MB 最多 5 个、TXT/MD ≤ 2 MB 最多 5 个、图片 ≤ 10 MB 最多 10 张、3D 模型 ≤ 40 MB 最多 3 个、视频 ≤ 200 MB 且 ≤ 600 秒最多 1 个。';
-    $('stPrompt').placeholder = course ? '补充讲解语气、受众和重点。例如：面向初二，语气亲切，结尾做一段小结。\n（可留空，默认逐页讲解课件）' : '输入要生成的内容。例如：\n讲解勾股定理，面向初二学生，配一道例题\n做一条 30 秒手机竖屏（9:16）短视频，介绍新品咖啡机的三个卖点\n把上传的文章做成 1 分钟科普视频';
-    const badge = document.querySelector('#stBody .monitor-top .badge.is-aspect'); if(badge) badge.textContent = state.aspect;
-    renderVoices();
+    $('stFileTip').textContent = mind ? '可选：最多上传 1 个文件，TXT / MD ≤ 2 MB，PDF / Word / PPT ≤ 40 MB。上传后描述可留空，自动总结成脑图；也可在下方补充要求（如：只要三级、突出数据）。' : course ? '必填：上传 PPT / PPTX / PDF 主课件，保留原页面逐页讲解；还可附加其他参考素材。' : '可选：课件文档 ≤ 40 MB 最多 5 个、TXT/MD ≤ 2 MB 最多 5 个、图片 ≤ 10 MB 最多 10 张、3D 模型 ≤ 40 MB 最多 3 个、视频 ≤ 200 MB 且 ≤ 600 秒最多 1 个。';
+    $('stPrompt').placeholder = mind ? '输入主题或提炼要求。例如：\n软件测试方法的分类；叶子不超过50字，树不超过5层' : course ? '补充讲解语气、受众和重点。例如：面向初二，语气亲切，结尾做一段小结。\n（可留空，默认逐页讲解课件）' : '输入要生成的内容。例如：\n讲解勾股定理，面向初二学生，配一道例题\n做一条 30 秒手机竖屏（9:16）短视频，介绍新品咖啡机的三个卖点\n把上传的文章做成 1 分钟科普视频';
+    const badge = document.querySelector('#stBody .monitor-top .badge.is-aspect'); if(badge) badge.textContent = mind ? 'MINDMAP' : state.aspect;
+    $('stTpls').hidden = mind;          // 脑图模式不显示模板卡
+    $('mmHint').hidden = !mind;         // 输入框下的留空提示
+    $('stPrompt').style.height = mind ? '160px' : '';   // 脑图内容框加高
+    renderVoices(); if(mind) renderFmts();
   }
+  /* 脑图输出格式：Xmind / JSON / XML / YAML 多选，默认 Xmind，至少保留一个 */
+  const MINDMAP_FORMATS = ['xmind', 'json', 'xml', 'yaml'];
+  const FMT_LABEL = {xmind: 'Xmind', json: 'JSON', xml: 'XML', yaml: 'YAML'};
+  function renderFmts(){
+    $('stFmts').innerHTML = `<span class="fmt-l">输出格式</span><div class="fmt-row">` + MINDMAP_FORMATS.map(f => `
+      <button type="button" class="fmt ${state.formats.includes(f) ? 'is-on' : ''}" data-fmt="${f}" aria-pressed="${state.formats.includes(f)}">${FMT_LABEL[f]}</button>`).join('') + `</div>`;
+  }
+  $('stFmts').addEventListener('click', e => {
+    const b = e.target.closest('[data-fmt]'); if(!b) return;
+    const f = b.dataset.fmt;
+    if(state.formats.includes(f)){
+      if(state.formats.length === 1){ toast('至少保留一种输出格式', true); return; }
+      state.formats = state.formats.filter(x => x !== f);
+    } else state.formats.push(f);
+    renderFmts();
+  });
   function applyInspire(key){
     const t = INSPIRE.find(x => x.key === key) || INSPIRE[Number(key)];
     if(!t) return;
@@ -388,7 +417,7 @@
   /* ---------- 提交 ---------- */
   const hasExt = (u, exts) => new RegExp('\\.(' + exts + ')$', 'i').test(u.split(/[?#]/)[0]);
   function buildPayload(){
-    const course = state.mode === 'course';
+    const course = state.mode === 'course', mind = state.mode === 'mindmap';
     let prompt = $('stPrompt').value.trim();
     const pending = [uploads.files, uploads.avatar, uploads.voice].flat().filter(x => x && x.status === 'uploading');
     if(pending.length) throw new Error('还有文件正在上传，请稍候');
@@ -396,6 +425,15 @@
     if(failed.length) throw new Error('有素材上传失败，请重试或移除：' + failed[0].name);
     const files = uploads.files.map(f => ({url: f.url, name: f.name}));
     if(course && !prompt) prompt = '逐页讲解这份课件';
+    // 文字脑图：单文件（TXT/MD/PDF/Word/PPT），prompt 可留空自动总结
+    if(mind){
+      if(files.length > 1) throw new Error('文字脑图最多上传 1 个参考文件');
+      if(files[0] && !hasExt(files[0].name || files[0].url, 'txt|md|pdf|docx?|pptx?')) throw new Error('脑图参考文件仅支持 TXT、MD、PDF、Word、PPT');
+      if(!prompt && !files.length) throw new Error('请输入主题或原文，或上传一个 TXT / MD / PDF / Word / PPT 文件');
+      return { prompt, type: 0, mode: 3, formats: state.formats.slice(),
+               model: $('stModel').value.trim(), appid: $('stAppid').value.trim(),
+               callback_url: $('stCallback').value.trim(), task_id: $('stTaskId').value.trim(), files };
+    }
     if(!prompt) throw new Error('请先描述要生成的内容，或从右侧选一个灵感场景');
     for(const g of FILE_GROUPS){ const n = files.filter(f => groupOf(f.name || f.url) === g).length; if(n > g.max) throw new Error(`${g.name}最多 ${g.max} 个（当前 ${n} 个）`); }
     if(course && !files.some(f => hasExt(f.name || f.url, 'pptx?|pdf'))) throw new Error('课件讲解须上传 PPT / PPTX / PDF 主课件');
@@ -438,7 +476,7 @@
       showTask({task_id: res.task_id, status: res.status || 'PENDING', submitted_at: new Date().toISOString(), request: data, latest_response: res});
       $('stPrompt').value = ''; updateCount();   // 提交成功后清空内容框；失败时保留，方便修改重试
     } catch(e){ toast(e.message, true); }
-    finally { submitting = false; btn.classList.remove('is-loading'); btn.textContent = '生成成片'; }
+    finally { submitting = false; btn.classList.remove('is-loading'); btn.textContent = state.mode === 'mindmap' ? '生成脑图' : '生成成片'; }
   }
 
   /* ---------- 任务状态 ---------- */
@@ -449,21 +487,31 @@
   // 接口返回的 message（如「正在制作视频画面 (Creating video scenes)」、失败原因）；成功时接口只回 success，改显示「已完成」
   const msgOf = r => { const m = typeof r?.message === 'string' ? r.message.trim() : ''; return m && m.toLowerCase() !== 'success' ? m : ''; };
   const pill = s => `<span class="st-pill ${pillCls(s)}"><i></i>${esc(statusText(s))}</span>`;
-  // 按请求判断模式：mode 2 = 课件讲解，其余 = 自由生成；画幅（16:9/9:16）独立于模式，在标签里单独展示
-  const modeKey = req => Number(req?.mode) === 2 ? 'course' : 'free';
-  const modeText = req => ({course: '课件讲解', free: '自由生成'})[modeKey(req)];
+  // 按请求判断模式：mode 2 = 课件讲解，mode 3 = 文字脑图，其余 = 自由生成；画幅（16:9/9:16）独立于模式，在标签里单独展示
+  const modeKey = req => Number(req?.mode) === 2 ? 'course' : Number(req?.mode) === 3 ? 'mindmap' : 'free';
+  const modeText = req => ({course: '课件讲解', mindmap: '文字脑图', free: '自由生成'})[modeKey(req)];
   const videoOf = r => { const u = r?.status === 'SUCCEEDED' ? r?.result?.video_url : null; return typeof u === 'string' && /^https:\/\//i.test(u) ? u : null; };
   const expired = r => { const t = r?.result?.video_url_expires_at; return Boolean(t && Date.now() >= Number(t) * 1000 - 60000); };
+  // 脑图：查询结果里各格式的下载链接（实时预签名）与统一过期时间 url_expires_at
+  const mmUrls = r => { const out = {}; for(const f of MINDMAP_FORMATS){ const u = r?.result?.[f + '_url']; if(typeof u === 'string' && /^https:\/\//i.test(u)) out[f] = u; } return out; };
+  const mmExpired = r => { const t = r?.result?.url_expires_at; return Boolean(t && Date.now() >= Number(t) * 1000 - 60000); };
+  const mmDone = r => r?.status === 'SUCCEEDED' && Object.keys(mmUrls(r)).length > 0;
   const posterOf = r => { const u = r?.result?.poster_url; return typeof u === 'string' && /^https:\/\//i.test(u) && !expired(r) ? u : ''; };
   async function fresh(row){
     let r = row.latest_response || {};
-    if(videoOf(r) && !expired(r)) return r;
+    const ok = Number(row.request?.mode) === 3 ? (mmDone(r) && !mmExpired(r)) : (videoOf(r) && !expired(r));
+    if(ok) return r;
     r = await api('/api/status', {task_id: row.task_id});
     row.latest_response = r; row.status = r.status;
     return r;
   }
   const startAt = row => { const c = row.latest_response?.created_at; return c ? Number(c) * 1000 : (Date.parse(row.submitted_at) || Date.now()); };
   function tagsOf(req){
+    if(Number(req?.mode) === 3){
+      const t = [modeText(req), (req.formats || ['json']).join(' / ').toUpperCase()];
+      const n = req.files?.length || 0; if(n) t.push('文件 × ' + n);
+      return t;
+    }
     const t = [modeText(req), (req.resolution || '1080p').toUpperCase(), ...((req.aspect === '9:16' || Number(req?.mode) === 1) ? ['9:16'] : []), req.target_seconds ? fmtDur(req.target_seconds) : '时长自动'];
     if(req.avatar) t.push('数字人 · ' + (avatarName[req.avatar] || req.avatar));
     if(req.avatar_image) t.push('数字人 · 自定义形象');
@@ -480,7 +528,7 @@
     $('stBody').innerHTML = `
       <div class="st-stage">
         <div class="monitor">
-          <div class="monitor-top"><span>SC <b>00</b> · 等待输入</span><span class="mono">00:00:00</span><span class="badge is-aspect">${state.aspect}</span></div>
+          <div class="monitor-top"><span>SC <b>00</b> · 等待输入</span><span class="mono">00:00:00</span><span class="badge is-aspect">${state.mode === 'mindmap' ? 'MINDMAP' : state.aspect}</span></div>
           <div class="st-screen"><i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i>
             <div class="st-standby"><span class="k"><i></i>STANDBY</span><h3>Every frame counts.</h3>
               <p>${LIVE ? '在左侧选择模式与参数，描述你想要的视频，几分钟后成片会在这里播放。' : '当前为静态预览，运行 python3 tools/vega_motion_web.py 后即可在线生成。'}</p></div>
@@ -541,15 +589,24 @@
   function renderTask(){
     const row = current, r = row.latest_response || {}, req = row.request || {}, res = r.result || {};
     const s = row.status, done = s === 'SUCCEEDED', failed = TERMINAL.includes(s) && !done, running = !TERMINAL.includes(s);
+    const mind = Number(req.mode) === 3;                       // 文字脑图：完成后无 video_url，改展示格式下载卡片
     const err = r.error?.message || (failed ? r.message : '');
     const shortId = String(row.task_id || '').split('-').pop().slice(0, 8).toUpperCase();
     const dur = res.duration ? clock(res.duration) : '00:00:00';
+    const mmList = Object.entries(mmUrls(r));
+    const mmExp = res.url_expires_at ? new Date(Number(res.url_expires_at) * 1000).toLocaleString('zh-CN', {hour12:false}) : '';
     $('stBody').innerHTML = `
       <div class="st-stage">
         <div class="monitor">
-          <div class="monitor-top"><span>SC <b>${esc(shortId || '—')}</b> · ${esc(modeText(req))}</span><span class="mono" id="stTc">${done ? dur : '00:00:00'}</span><span class="badge">${esc((req.resolution || '1080p').toUpperCase())}</span></div>
-          <div class="st-screen ${done ? 'has-video' : ''}"><i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i>
-            ${done ? `<video id="stVideo" controls playsinline preload="metadata" ${posterOf(r) ? `poster="${esc(posterOf(r))}"` : ''}></video>` : `
+          <div class="monitor-top"><span>SC <b>${esc(shortId || '—')}</b> · ${esc(modeText(req))}</span><span class="mono" id="stTc">${done ? (mind ? 'MINDMAP' : dur) : '00:00:00'}</span><span class="badge">${esc(mind ? 'MINDMAP' : (req.resolution || '1080p').toUpperCase())}</span></div>
+          <div class="st-screen ${done && !mind ? 'has-video' : ''}"><i class="vf tl"></i><i class="vf tr"></i><i class="vf bl"></i><i class="vf br"></i>
+            ${done && mind ? `
+            <div class="st-standby mm-done">
+              <span class="k"><i></i>MINDMAP · READY</span>
+              <h3>脑图已生成</h3>
+              <div class="mm-btns">${mmList.map(([f, u]) => `<button class="btn btn-primary btn-sm" type="button" data-mm="${f}">${f.toUpperCase()} · 打开 / 下载</button>`).join('')}</div>
+              <p class="mm-exp">下载链接为实时预签名，有效期至 ${esc(mmExp || '—')}；过期后点「立即刷新状态」重新获取</p>
+            </div>` : done ? `<video id="stVideo" controls playsinline preload="metadata" ${posterOf(r) ? `poster="${esc(posterOf(r))}"` : ''}></video>` : `
             <div class="st-standby">
               ${running ? `<span class="k rec"><i></i>RENDERING · <span id="stPct">0%</span></span><div class="big mono" id="stElapsed">00:00:00</div><p id="stStage">正在理解你的创意…</p>`
                         : `<span class="k err"><i></i>${esc(statusText(s))}</span><h3>Take two.</h3><div class="st-err">${esc(err || '任务未成功完成')}${r.error?.code ? '\n错误码：' + esc(r.error.code) : ''}</div>`}
@@ -557,7 +614,7 @@
           </div>
           <div class="hv-dock">
             <div class="hv-meta">
-              <span class="hv-tag"><i></i>${done ? '成片已交付' : running ? '生成中 · 每 15 秒刷新' : '已结束'}</span>
+              <span class="hv-tag"><i></i>${done ? (mind ? '脑图已交付' : '成片已交付') : running ? '生成中 · 每 15 秒刷新' : '已结束'}</span>
               <span class="hv-src mono">${esc(row.task_id)}</span>
               <span class="mono hv-clock">${pill(s)}</span>
             </div>
@@ -570,30 +627,34 @@
         <div class="st-info">
           <div>
             <div class="slate" style="margin-bottom:14px"><span class="sc">PROMPT</span><span class="sc-line"></span><span>创作描述</span></div>
-            <div class="st-prompt">${esc(req.prompt)}</div>
+            <div class="st-prompt">${esc(req.prompt || '（未填写描述，已自动总结上传的内容）')}</div>
             <div class="st-tags">${tagsOf(req).map(t => `<span>${esc(t)}</span>`).join('')}</div>
             <div class="st-acts">
-              ${done ? `<button class="btn btn-primary btn-sm" type="button" data-act="open">新窗口打开 / 下载</button>` : ''}
+              ${done && !mind ? `<button class="btn btn-primary btn-sm" type="button" data-act="open">新窗口打开 / 下载</button>` : ''}
               ${running ? `<button class="btn btn-ghost btn-sm" type="button" data-act="refresh">立即刷新状态</button>` : ''}
+              ${done && mind && mmExpired(r) ? `<button class="btn btn-ghost btn-sm" type="button" data-act="refresh">重新获取下载链接</button>` : ''}
               <button class="btn btn-ghost btn-sm" type="button" data-act="refill">修改参数再生成</button>
               <button class="btn btn-ghost btn-sm" type="button" data-act="copy">复制任务 ID</button>
               <button class="btn btn-ghost btn-sm" type="button" data-act="new">新建创作</button>
             </div>
           </div>
           <div>
-            <div class="slate" style="margin-bottom:6px"><span class="sc">SPEC</span><span class="sc-line"></span><span>成片信息</span></div>
+            <div class="slate" style="margin-bottom:6px"><span class="sc">SPEC</span><span class="sc-line"></span><span>${mind ? '脑图信息' : '成片信息'}</span></div>
             <table class="spec-table"><tbody>
               <tr><td>状态</td><td><span class="st-pill st-pill-msg ${pillCls(s)}"><i></i>${esc(msgOf(r) || statusText(s))}</span></td></tr>
+              ${mind ? `
+              <tr><td>输出格式</td><td><span class="mono">${esc((req.formats || ['json']).join(' / ').toUpperCase())}</span></td></tr>
+              <tr><td>链接有效期</td><td><span class="mono">${esc(mmExp || '—')}</span></td></tr>` : `
               <tr><td>时长</td><td><span class="mono">${res.duration ? fmtDur(res.duration) : (req.target_seconds ? '目标 ' + fmtDur(req.target_seconds) : '自动')}</span></td></tr>
               <tr><td>分辨率</td><td><span class="mono">${res.width && res.height ? res.width + ' × ' + res.height : esc((req.resolution || '1080p').toUpperCase())}</span></td></tr>
-              <tr><td>配音字数</td><td><span class="mono">${res.usage?.narration_chars ?? '—'}</span></td></tr>
+              <tr><td>配音字数</td><td><span class="mono">${res.usage?.narration_chars ?? '—'}</span></td></tr>`}
               <tr><td>消耗 Tokens</td><td><span class="mono">${res.total_tokens ? Number(res.total_tokens).toLocaleString() : '—'}</span></td></tr>
               <tr><td>提交时间</td><td><span class="mono">${esc(new Date(startAt(row)).toLocaleString('zh-CN', {hour12:false}))}</span></td></tr>
             </tbody></table>
           </div>
         </div>
       </div>`;
-    if(done) attachVideo(row);
+    if(done && !mind) attachVideo(row);
     tick();
   }
   async function attachVideo(row){
@@ -606,6 +667,8 @@
     } catch(e){ toast('获取视频地址失败：' + e.message, true); }
   }
   $('stBody').addEventListener('click', e => {
+    const m = e.target.closest('[data-mm]');
+    if(m && current){ openMindmap(current, m.dataset.mm); return; }
     const b = e.target.closest('[data-act]'); if(!b || !current) return;
     const act = b.dataset.act;
     if(act === 'open') openVideo(current);
@@ -622,9 +685,22 @@
       if(win){ win.opener = null; win.location.replace(url); } else location.href = url;
     } catch(e){ if(win) win.close(); toast(e.message, true); }
   }
+  // 脑图：打开指定格式下载链接；fresh 会重新查询拿实时预签名链接
+  async function openMindmap(row, fmt){
+    const win = window.open('', '_blank');
+    try {
+      const url = mmUrls(await fresh(row))[fmt];
+      if(!url) throw new Error('该格式暂无下载链接，请稍后重新查询');
+      if(win){ win.opener = null; win.location.replace(url); } else location.href = url;
+    } catch(e){ if(win) win.close(); toast(e.message, true); }
+  }
   function refill(row){
     const req = row.request || {};
     setMode(modeKey(req));
+    if(Number(req.mode) === 3){
+      state.formats = Array.isArray(req.formats) && req.formats.length ? req.formats.slice() : ['json'];
+      renderFmts();
+    }
     setAspect(req.aspect === '9:16' || Number(req.mode) === 1 ? '9:16' : '16:9');   // 兼容历史上 mode 1 的竖屏任务
     $('stPrompt').value = req.prompt || ''; updateCount();
     const asDone = (url, name) => ({id: ++uid, url, name: name || baseName(url), status: 'done'});

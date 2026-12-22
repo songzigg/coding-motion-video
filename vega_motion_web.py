@@ -13,7 +13,7 @@ import threading
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 import webbrowser
 
-from vega_motion import HISTORY, check_task, load_history, now, submit_task
+from vega_motion import HISTORY, MINDMAP_FORMATS, check_task, load_history, now, submit_task
 import vega_motion_cos as cos
 import vega_motion_env as env
 
@@ -204,7 +204,7 @@ class Handler(BaseHTTPRequestHandler):
             cls, msg = ("e", "访问码不正确，请重新输入。") if bad else ("", "这是局域网共享的体验服务，请输入启动终端里显示的访问码。")
             page = ACCESS_PAGE.replace("{cls}", cls).replace("{msg}", msg)
             return self._send(401 if bad else 200, page.encode("utf-8"), "text/html; charset=utf-8")
-        if self.path == "/":
+        if url.path == "/":   # 用剥离 query 后的路径，带 ?参数 的首页也能打开
             page = HTML.read_text(encoding="utf-8").replace("__LOCAL_TOKEN__", TOKEN)
             return self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
         if self.path.startswith(("/videos/", "/img/")):
@@ -247,10 +247,13 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(data, dict):
                 raise ValueError("请求格式错误")
             if self.path == "/api/submit":
+                mode = int(data.get("mode", 0))
                 prompt = str(data.get("prompt", "")).strip()
-                if not prompt or len(prompt) > 6000:
+                if not prompt and not (mode == 3 and (data.get("files") or str(data.get("file_urls") or "").strip())):
                     raise ValueError("请输入不超过 6000 字的描述")
-                # target_seconds 为空表示「自动」时长，由平台按内容决定
+                if len(prompt) > 6000:
+                    raise ValueError("请输入不超过 6000 字的描述")
+                # target_seconds 为空表示「自动」时长，由平台按内容决定；脑图（mode=3）无视频概念
                 raw_seconds = data.get("target_seconds")
                 seconds = None if raw_seconds in (None, "") else int(raw_seconds)
                 if seconds is not None and not 30 <= seconds <= 2700:
@@ -268,28 +271,36 @@ class Handler(BaseHTTPRequestHandler):
                 payload = {
                     "model": str(data.get("model") or "wand-vega-motion-1.0-lite"),
                     "type": int(data.get("type", 0)),
-                    "mode": int(data.get("mode", 0)),
+                    "mode": mode,
                     "task_id": str(data.get("task_id") or secrets.token_hex(8)),
                     "prompt": prompt,
-                    "resolution": str(data.get("resolution") or "1080p"),
-                    "aspect": str(data.get("aspect") or "16:9"),
                 }
-                if seconds is not None:
+                if mode == 3:
+                    formats = data.get("formats") or ["json"]
+                    if (not isinstance(formats, list) or not formats
+                            or not all(isinstance(f, str) and f in MINDMAP_FORMATS for f in formats)):
+                        raise ValueError("脑图输出格式仅支持 json、xml、yaml、xmind")
+                    payload["formats"] = list(dict.fromkeys(formats))
+                else:
+                    payload["resolution"] = str(data.get("resolution") or "1080p")
+                    payload["aspect"] = str(data.get("aspect") or "16:9")
+                if seconds is not None and mode != 3:
                     payload["target_seconds"] = seconds
                 if files:
                     payload["files"] = files
-                for key in ("narration", "voice", "avatar", "callback_url"):
-                    if str(data.get(key) or "").strip():
-                        payload[key] = str(data[key]).strip()
-                sample = data.get("voice_sample")
-                if isinstance(sample, dict) and str(sample.get("url") or "").strip():
-                    payload["voice_sample"] = {"url": str(sample["url"]).strip(),
-                                               "consent": sample.get("consent") is True}
-                image = data.get("avatar_image")
-                if isinstance(image, dict) and str(image.get("url") or "").strip():
-                    payload["avatar_image"] = {"url": str(image["url"]).strip()}
-                    if image.get("gender"):
-                        payload["avatar_image"]["gender"] = str(image["gender"])
+                if mode != 3:
+                    for key in ("narration", "voice", "avatar", "callback_url"):
+                        if str(data.get(key) or "").strip():
+                            payload[key] = str(data[key]).strip()
+                    sample = data.get("voice_sample")
+                    if isinstance(sample, dict) and str(sample.get("url") or "").strip():
+                        payload["voice_sample"] = {"url": str(sample["url"]).strip(),
+                                                   "consent": sample.get("consent") is True}
+                    image = data.get("avatar_image")
+                    if isinstance(image, dict) and str(image.get("url") or "").strip():
+                        payload["avatar_image"] = {"url": str(image["url"]).strip()}
+                        if image.get("gender"):
+                            payload["avatar_image"]["gender"] = str(image["gender"])
                 if str(data.get("appid") or "").strip():
                     payload["appid"] = int(data["appid"])
                 result = submit_task(payload)
