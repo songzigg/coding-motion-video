@@ -743,7 +743,7 @@
     $('stCallback').value = req.callback_url || '';
     $('stTaskId').value = '';         // 每次提交须使用新的任务 ID
     if(location.hash !== '#/studio') location.hash = '#/studio';
-    toast('已回填参数；再次提交会自动生成新的任务 ID');
+    toast('已填入该任务的参数，可修改后重新提交');
   }
 
   /* ---------- 任务管理 ---------- */
@@ -782,14 +782,20 @@
       const t = r.submitted_at ? new Date(r.submitted_at) : null;
       const poster = posterOf(resp);
       const d = resp.result?.duration;
+      const bg = poster ? `background-image:url('${esc(poster)}')` : '', dur = d ? `<span class="d">${mmss(d)}</span>` : '';
+      // 已完成的任务点缩略图打开成片 / 脑图
+      const mind = modeKey(r.request) === 'mindmap', tip = mind ? '打开脑图' : '打开成片';
+      const thumb = r.status === 'SUCCEEDED'
+        ? `<button class="tk-thumb is-link" type="button" data-row="${i}" data-op="view" title="${tip}" aria-label="${tip}：${esc((r.request?.prompt || r.task_id || '').slice(0, 40))}" style="${bg}"><span class="go" aria-hidden="true">${mind ? '脑图' : '▶'}</span>${dur}</button>`
+        : `<span class="tk-thumb" style="${bg}">${dur}</span>`;
       return `<div class="tk-tr">
-        <span class="tk-thumb" style="${poster ? `background-image:url('${esc(poster)}')` : ''}">${d ? `<span class="d">${mmss(d)}</span>` : ''}</span>
+        ${thumb}
         <div style="min-width:0"><div class="tk-p" title="${esc(r.request?.prompt)}">${esc(r.request?.prompt || '—')}</div><div class="tk-id">${esc(r.task_id)}</div></div>
         <span>${modeText(r.request)}</span>
         <span>${pill(r.status)}</span>
         <span class="tk-time">${t && !isNaN(t) ? t.toLocaleString('zh-CN', {hour12:false}) : '—'}</span>
         <div class="tk-ops">
-          <button class="btn ${r.status === 'SUCCEEDED' ? 'btn-primary' : 'btn-ghost'}" type="button" data-row="${i}" data-op="view">${r.status === 'SUCCEEDED' ? '预览' : '详情'}</button>
+          ${r.status === 'SUCCEEDED' ? '' : `<button class="btn btn-ghost" type="button" data-row="${i}" data-op="view">详情</button>`}
           ${r.status === 'SUCCEEDED' ? `<button class="btn btn-ghost" type="button" data-row="${i}" data-op="refill">编辑</button>` : ''}
           <button class="btn btn-ghost" type="button" data-row="${i}" data-op="del">删除</button>
         </div></div>`;
