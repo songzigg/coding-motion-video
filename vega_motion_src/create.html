@@ -1,0 +1,109 @@
+
+<!-- ===== 在线体验 · 创作首页（填写信息 → 提交 → 跳到 #/studio 看进度与成片） ===== -->
+<div id="view-create" class="app-view cr" hidden>
+  <div class="cr-wrap">
+    <h2 class="cr-title">流金 AI 视频平台</h2>
+
+    <div class="cr-panel" id="cPanel">
+      <textarea id="cPrompt" maxlength="6000" aria-label="描述要生成的内容"></textarea>
+      <div class="st-files cr-files" id="cFiles"></div>
+      <div class="cr-bar" id="cBar">
+        <button class="cr-btn" type="button" id="cAttach">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg><span id="cAttachText">添加素材</span></button>
+        <input type="file" id="cFileInput" multiple hidden>
+
+        <div class="cr-dd" data-dd="spec">
+          <button class="cr-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cPopSpec" aria-label="画幅与时长"><span id="cSpecText">16:9</span><i class="cr-caret" aria-hidden="true"></i></button>
+          <div class="cr-pop" id="cPopSpec" role="dialog" aria-label="画幅与时长" hidden>
+            <div class="cr-lb">画幅</div>
+            <div class="cr-seg" id="cAspect"><button type="button" data-v="16:9">横屏 16:9</button><button type="button" data-v="9:16">竖屏 9:16</button></div>
+            <div class="cr-lb">分辨率</div>
+            <div class="cr-seg"><button type="button" class="is-on" aria-pressed="true">1080P</button></div>
+            <div class="cr-row"><b>时长</b><span class="v" id="cDurVal"></span><span>自动</span><button class="cr-switch" id="cDurAuto" type="button" role="switch" aria-checked="true" aria-label="自动时长"></button></div>
+            <input class="cr-range" type="range" id="cDurRange" min="30" max="2700" step="15" value="105" aria-label="目标时长">
+            <p class="cr-hint" id="cDurTip"></p>
+          </div>
+        </div>
+
+        <div class="cr-dd" data-dd="avatar">
+          <button class="cr-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cPopAvatar"><span id="cAvatarText">数字人</span><i class="cr-caret" aria-hidden="true"></i></button>
+          <div class="cr-pop cr-pop-avatar" id="cPopAvatar" role="dialog" aria-label="数字人" hidden>
+            <div class="cr-row"><b>数字人</b><button class="cr-link" type="button" id="cAvatarUp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>上传形象</button></div>
+            <input type="file" id="cAvatarInput" accept=".jpg,.jpeg,.png,.webp" hidden>
+            <p class="cr-hint" id="cAvatarTip"></p>
+            <div class="cr-avs" id="cAvatars"></div>
+            <div id="cAvatarCustom" hidden>
+              <div class="st-files" id="cAvatarState"></div>
+              <div class="cr-seg" id="cGender"><button type="button" data-g="">不指定</button><button type="button" data-g="female">女性</button><button type="button" data-g="male">男性</button><button type="button" data-g="cartoon">卡通</button></div>
+            </div>
+            <p class="cr-hint cr-rule">上传形象：请上传正面无遮挡半身/全身照，JPG / PNG / WEBP，不超过 10 MB</p>
+          </div>
+        </div>
+
+        <div class="cr-dd" data-dd="voice">
+          <button class="cr-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cPopVoice"><span id="cVoiceText">自动配音</span><i class="cr-caret" aria-hidden="true"></i></button>
+          <div class="cr-pop cr-pop-voice" id="cPopVoice" role="dialog" aria-label="配音" hidden>
+            <div id="cVoiceTop"></div>
+            <div class="cr-lb cr-sep">预设音色 · 点击左侧按钮可试听</div>
+            <div class="cr-voices" id="cVoices"></div>
+            <div class="cr-sep" id="cVoiceClone"></div>
+            <div class="cr-clone" id="cClone" hidden>
+              <button class="cr-btn" type="button" id="cCloneUp">选择录音文件</button>
+              <input type="file" id="cCloneInput" accept=".wav,.mp3,.m4a,.aac,.ogg,.opus,.flac,.amr,.webm,.mp4,.mov,audio/*" hidden>
+              <div class="st-files" id="cCloneState"></div>
+              <label class="st-consent"><input type="checkbox" id="cConsent">录音是我本人的声音，或已获得声音主人的授权</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="cr-dd" data-dd="fmt">
+          <button class="cr-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cPopFmt"><span id="cFmtText">输出 XMind</span><i class="cr-caret" aria-hidden="true"></i></button>
+          <div class="cr-pop cr-pop-fmt" id="cPopFmt" role="dialog" aria-label="脑图输出格式" hidden>
+            <div class="cr-lb">输出格式 · 可多选</div>
+            <div id="cFmts"></div>
+          </div>
+        </div>
+
+        <span class="cr-count"><em id="cTodo" aria-live="polite"></em><span id="cCount">0 / 6000</span></span>
+        <button class="cr-go" type="button" id="cGo" title="⌘ / Ctrl + Enter"><span id="cGoText">确定</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></button>
+      </div>
+    </div>
+
+    <div class="cr-modes" id="cModes" role="group" aria-label="生成模式">
+      <button class="cr-mode" type="button" data-mode="free"><span><small>MODE 01</small>自由生成</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 4.5c.9 5 2.5 6.6 7.5 7.5-5 .9-6.6 2.5-7.5 7.5-.9-5-2.5-6.6-7.5-7.5 5-.9 6.6-2.5 7.5-7.5ZM19.5 2.5v5M17 5h5"/></svg></button>
+      <button class="cr-mode" type="button" data-mode="course"><span><small>MODE 02</small>课件讲解</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4h20v12.5H2zM12 16.5V21M8 21h8M10.2 7.8v5l4-2.5z"/></svg></button>
+      <button class="cr-mode" type="button" data-mode="mindmap"><span><small>MODE 03</small>文字脑图</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 9h6v6H2zM16 3h6v6h-6zM16 15h6v6h-6zM8 12h4M16 6h-4v12h4"/></svg></button>
+    </div>
+
+    <div class="cr-tplhead"><h3>创作模板</h3><span class="en">TEMPLATES</span><span class="r">点击模板填入提示词</span></div>
+    <div class="cr-tpls" id="cTpls">
+      <button class="cr-tpl" type="button" data-ctpl="0">
+        <svg class="cv" viewBox="0 0 338 190" aria-hidden="true"><defs>
+          <radialGradient id="cvMoon" cx=".38" cy=".32" r=".78"><stop offset="0" stop-color="#f4f1dc"/><stop offset=".62" stop-color="#d5d2bf"/><stop offset="1" stop-color="#8d8f8c"/></radialGradient></defs>
+          <rect width="338" height="190" fill="#122243"/>
+          <g fill="#c9d8f2" opacity=".75"><circle cx="34" cy="16" r="1"/><circle cx="65" cy="6" r="1"/><circle cx="123" cy="22" r="1.2"/><circle cx="154" cy="35" r="1"/><circle cx="10" cy="66" r=".9"/><circle cx="96" cy="60" r="1"/><circle cx="140" cy="78" r="1"/><circle cx="122" cy="98" r="1.2"/><circle cx="18" cy="140" r="1"/><circle cx="60" cy="160" r="1"/><circle cx="93" cy="155" r="1.1"/><circle cx="126" cy="166" r="1"/><circle cx="36" cy="178" r=".9"/><circle cx="156" cy="180" r="1.1"/><circle cx="247" cy="12" r="1"/><circle cx="310" cy="10" r="1"/><circle cx="326" cy="34" r="1.1"/></g>
+          <circle cx="261" cy="128" r="94" fill="#1f417a"/><g fill="none" stroke="#6f95d1" stroke-opacity=".55"><circle cx="261" cy="128" r="111"/><circle cx="261" cy="128" r="87"/><circle cx="261" cy="128" r="74"/></g>
+          <circle cx="261" cy="128" r="61" fill="url(#cvMoon)"/>
+          <g fill="#a9a99c" opacity=".6"><circle cx="235" cy="97" r="10.5"/><circle cx="274" cy="92" r="6.5"/><circle cx="258" cy="111" r="4.5"/><circle cx="225" cy="126" r="5.5"/><circle cx="277" cy="145" r="17"/><circle cx="243" cy="158" r="7.5"/></g>
+          <circle cx="181" cy="45" r="5" fill="#ffc46b"/>
+          <g fill="#fff"><text class="n" x="21" y="33">01 / SCIENCE</text><text class="t" x="21" y="97">月相变化</text><text class="s" x="22" y="125">月亮为什么有圆缺？</text></g></svg>
+        <span class="cap"><b>科普短视频</b><small>自由生成 ↗</small></span></button>
+      <button class="cr-tpl" type="button" data-ctpl="1">
+        <svg class="cv" viewBox="0 0 338 190" aria-hidden="true"><defs><pattern id="cvGrid" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M17 0H0V17" fill="none" stroke="#c9daf8" stroke-width="1"/></pattern></defs>
+          <rect width="338" height="190" fill="#e6eefe"/><rect width="338" height="190" fill="url(#cvGrid)"/>
+          <path d="M183 73 274 53 294 145Z" fill="#fbcf83"/><path d="M183 73 294 145 202 165Z" fill="#3a76dc"/><path d="M183 73 294 145" stroke="#fff" stroke-width="2"/><path d="M198.5 148.4 215.1 144.8 218.6 161.4" fill="none" stroke="#fff" stroke-width="1.7"/>
+          <g fill="#1c418c"><text class="n" x="21" y="33">02 / MATH</text><text class="t" x="21" y="97">勾股定理</text><text class="s" x="22" y="125">a² + b² = c²</text></g><g fill="#122243"><text class="n" x="176" y="126">b</text><text class="n" x="233" y="181">a</text></g></svg>
+        <span class="cap"><b>数学微课</b><small>课件讲解 ↗</small></span></button>
+      <button class="cr-tpl" type="button" data-ctpl="2">
+        <svg class="cv" viewBox="0 0 338 190" aria-hidden="true"><rect width="338" height="190" fill="#deeee7"/>
+          <g fill="none" stroke-width="2.2" stroke-linecap="round"><g stroke="#1f8a7f"><path d="M206 96C222 92 210 39 226 39M269 39H318M269 39C281 39 272 18 284 18H318M269 39C281 39 272 59 284 59H310"/></g><g stroke="#d48d3f"><path d="M206 96H226M269 96H318M269 96C281 96 272 75 284 75H318M269 96C281 96 272 116 284 116H310"/></g><g stroke="#5270b5"><path d="M206 96C222 100 210 153 226 153M269 153H318M269 153C281 153 272 132 284 132H318M269 153C281 153 272 174 284 174H310"/></g></g>
+          <rect x="168" y="82" width="38" height="28" rx="6" fill="#174a45"/><path d="M177 92h20M177 100h13" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <rect x="225" y="28" width="44" height="21" rx="5" fill="#1f8a7f"/><rect x="225" y="85" width="44" height="21" rx="5" fill="#d48d3f"/><rect x="225" y="142" width="44" height="21" rx="5" fill="#5270b5"/>
+          <g fill="#174a45"><text class="n" x="21" y="33">03 / MIND MAP</text><text class="t" x="21" y="97">知识梳理</text><text class="s" x="22" y="125">从笔记到脑图</text></g></svg>
+        <span class="cap"><b>课堂笔记脑图</b><small>文字脑图 ↗</small></span></button>
+    </div>
+  </div>
+</div>

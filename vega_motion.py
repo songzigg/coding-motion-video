@@ -136,9 +136,10 @@ MINDMAP_TEXT_EXTS = {".txt", ".md"}
 def validate_payload(payload):
     prompt = payload.get("prompt")
     mode = payload.get("mode", 0)
-    if not isinstance(prompt, str) or not prompt.strip() or len(prompt.strip()) > 6000:
-        if not (mode == 3 and payload.get("files")):   # 脑图模式上传了素材时提示词可留空，自动总结
-            raise ValueError("提示词须为 1–6000 个字符")
+    # 脑图模式上传了素材时提示词可留空（自动总结），但长度上限始终有效
+    may_be_empty = mode == 3 and bool(payload.get("files"))
+    if not isinstance(prompt, str) or len(prompt.strip()) > 6000 or not (prompt.strip() or may_be_empty):
+        raise ValueError("提示词须为 1–6000 个字符")
     task_id = payload.get("task_id")
     if not isinstance(task_id, str) or not 1 <= len(task_id) <= 128 or any(ord(c) < 32 for c in task_id):
         raise ValueError("任务 ID 须为 1–128 个字符且不能包含控制字符")

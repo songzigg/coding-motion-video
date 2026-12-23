@@ -2,6 +2,10 @@ import sys, pathlib, re
 src = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')
 b = pathlib.Path(__file__).resolve().parent   # 同目录下的 app.css / app.html / app.js / coop.py
 css, html, js = (b / 'app.css').read_text(encoding='utf-8'), (b / 'app.html').read_text(encoding='utf-8'), (b / 'app.js').read_text(encoding='utf-8')
+css += (b / 'create.css').read_text(encoding='utf-8')          # 创作首页 #/create
+html = (b / 'create.html').read_text(encoding='utf-8') + html
+assert js.count('/*__CREATE_JS__*/') == 1
+js = js.replace('/*__CREATE_JS__*/', (b / 'create.js').read_text(encoding='utf-8').strip())
 def rep(old, new):
     global src
     n = src.count(old)
@@ -11,10 +15,10 @@ rep('</style>', css + '</style>')
 rep('<meta name="theme-color" content="#0f141a">', '''<meta name="theme-color" content="#f5f6f8">
 <script>(function(){var t='light';try{t=localStorage.getItem('vm-theme')||'light'}catch(e){}if(t!=='dark')t='light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0f141a':'#f5f6f8';})();</script>''')
 rep('''      <span class="name">流金<i>视频播客平台</i></span>
-    </a>''', '''      <span class="name">流金<i>视频播客平台</i></span>
+    </a>''', '''      <span class="name"><span class="name-site">流金<i>视频播客平台</i></span><span class="name-app">流金 AI 视频平台</span></span>
     </a>
     <nav class="app-tabs" aria-label="在线体验">
-      <a href="#/studio" data-tab="studio"><span class="mono">01</span>视频生成</a>
+      <a href="#/create" data-tab="studio"><span class="mono">01</span>视频生成</a>
       <a href="#/tasks" data-tab="tasks"><span class="mono">02</span>任务管理</a>
     </nav>''')
 rep('''      <a href="#access">接入</a>
@@ -29,15 +33,15 @@ rep('''      <a href="#access">接入</a>
       <span class="svc" id="stSvc"><i></i><span>本机服务</span></span>
       <a class="btn btn-ghost btn-sm only-app" href="#top">产品介绍</a>
       <button class="btn btn-ghost btn-sm" type="button" data-open-apply>申请试用</button>
-      <a class="btn btn-primary btn-sm only-home" href="#/studio">在线体验</a>
+      <a class="btn btn-primary btn-sm only-home" href="#/create">在线体验</a>
     </div>''')
 rep('''        <button class="btn btn-primary" type="button" data-open-apply>申请试用</button>
-        <a class="btn btn-ghost" href="#access">查看接入方式</a>''', '''        <a class="btn btn-primary" href="#/studio">在线体验</a>
+        <a class="btn btn-ghost" href="#access">查看接入方式</a>''', '''        <a class="btn btn-primary" href="#/create">在线体验</a>
         <button class="btn btn-ghost" type="button" data-open-apply>申请试用</button>''')
 rep('<div class="note reveal" style="--i:4"><i></i>流金视频播客平台现已开放试用申请</div>',
     '<div class="note reveal" style="--i:4"><i></i>现已开放在线体验：一句话或一份课件，几分钟出片</div>')
 rep('''        <button class="btn btn-primary" type="button" data-open-apply>前往申请试用</button>
-        <a class="btn btn-ghost" href="#access">查看接入方式</a>''', '''        <a class="btn btn-primary" href="#/studio">立即在线体验</a>
+        <a class="btn btn-ghost" href="#access">查看接入方式</a>''', '''        <a class="btn btn-primary" href="#/create">立即在线体验</a>
         <button class="btn btn-ghost" type="button" data-open-apply>前往申请试用</button>''')
 rep('<h2>流金视频播客平台<br>现已开放试用申请<em>', '<h2>流金视频播客平台<br>现已开放在线体验<em>')
 # ---- 场景改名（与体验台灵感卡片一致） ----
