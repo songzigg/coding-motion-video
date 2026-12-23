@@ -242,6 +242,10 @@ details.st-adv[open] summary{margin-bottom:14px}
 .tk-tr:not(.th):hover{background:var(--bg-2)}
 .tk-tr.th{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--text-3);text-transform:uppercase;padding:11px 18px;border-bottom:1px solid var(--line-strong)}
 .tk-thumb{aspect-ratio:16/9;background:#080b10 center/cover no-repeat;border:1px solid var(--line);position:relative}
+.tk-thumb.is-link{display:block;width:100%;padding:0;cursor:pointer;transition:border-color .2s}
+.tk-thumb.is-link:hover,.tk-thumb.is-link:focus-visible{border-color:var(--gold)}
+.tk-thumb .go{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:rgba(8,11,16,.62);color:#fff;font-size:10px;line-height:1;white-space:nowrap;transition:background .2s}
+.tk-thumb.is-link:hover .go,.tk-thumb.is-link:focus-visible .go{background:var(--gold)}
 .tk-thumb .d{position:absolute;right:4px;bottom:4px;font-family:var(--font-mono);font-size:10px;padding:0 4px;background:rgba(8,11,16,.8);color:var(--text)}
 .tk-p{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tk-id{font-family:var(--font-mono);font-size:11px;color:var(--text-3);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
