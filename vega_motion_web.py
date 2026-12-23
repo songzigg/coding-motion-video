@@ -13,7 +13,7 @@ import threading
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 import webbrowser
 
-from vega_motion import HISTORY, MINDMAP_FORMATS, check_task, load_history, now, submit_task
+from vega_motion import HISTORY, MINDMAP_FORMATS, check_task, load_history, now, save_history, submit_task
 import vega_motion_cos as cos
 import vega_motion_env as env
 
@@ -237,7 +237,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._upload()
         if self.path == "/api/apply":
             return self._apply()
-        if self.path not in ("/api/submit", "/api/status"):
+        if self.path not in ("/api/submit", "/api/status", "/api/delete"):
             return self._send(404, {"error": "未找到"})
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -246,6 +246,16 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(length))
             if not isinstance(data, dict):
                 raise ValueError("请求格式错误")
+            if self.path == "/api/delete":
+                task_id = str(data.get("task_id") or "").strip()
+                if not task_id:
+                    raise ValueError("缺少任务 ID")
+                hist = load_history()
+                kept = [r for r in hist if r.get("task_id") != task_id]
+                if len(kept) == len(hist):
+                    raise ValueError("任务不存在")
+                save_history(kept)
+                return self._send(200, {"ok": True, "task_id": task_id})
             if self.path == "/api/submit":
                 mode = int(data.get("mode", 0))
                 prompt = str(data.get("prompt", "")).strip()

@@ -264,6 +264,10 @@ details.st-adv[open] summary{margin-bottom:14px}
 .st-pill.fail{color:var(--text)}.st-pill.fail i{background:var(--up)}
 
 /* toast */
+.st-modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(10,14,20,.5)}
+.st-modal-card{background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:16px 18px;max-width:380px;box-shadow:0 16px 48px rgba(0,0,0,.3)}
+.st-modal-msg{font-size:13.5px;color:var(--text);line-height:1.6}
+.st-modal-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .st-toast{position:fixed;left:50%;bottom:28px;z-index:300;transform:translate(-50%,16px);max-width:calc(100vw - 40px);padding:11px 16px;background:var(--surface);border:1px solid var(--line-strong);border-left:2px solid var(--accent);border-radius:0 4px 4px 0;font-size:13px;color:var(--text);box-shadow:0 20px 50px -20px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out),transform .3s var(--ease-out)}
 .st-toast.show{opacity:1;transform:translate(-50%,0)}
 .st-toast.err{border-left-color:var(--up)}

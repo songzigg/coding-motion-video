@@ -923,6 +923,10 @@ details.st-adv[open] summary{margin-bottom:14px}
 .st-pill.fail{color:var(--text)}.st-pill.fail i{background:var(--up)}
 
 /* toast */
+.st-modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(10,14,20,.5)}
+.st-modal-card{background:var(--bg);border:1px solid var(--line-strong);border-radius:8px;padding:16px 18px;max-width:380px;box-shadow:0 16px 48px rgba(0,0,0,.3)}
+.st-modal-msg{font-size:13.5px;color:var(--text);line-height:1.6}
+.st-modal-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .st-toast{position:fixed;left:50%;bottom:28px;z-index:300;transform:translate(-50%,16px);max-width:calc(100vw - 40px);padding:11px 16px;background:var(--surface);border:1px solid var(--line-strong);border-left:2px solid var(--accent);border-radius:0 4px 4px 0;font-size:13px;color:var(--text);box-shadow:0 20px 50px -20px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:opacity .3s var(--ease-out),transform .3s var(--ease-out)}
 .st-toast.show{opacity:1;transform:translate(-50%,0)}
 .st-toast.err{border-left-color:var(--up)}
@@ -1848,6 +1852,16 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
 </div>
 
 <div class="st-toast" id="stToast" role="status" aria-live="polite"></div>
+<div class="st-modal" id="delModal" hidden>
+  <div class="st-modal-card">
+    <p class="st-modal-msg">删除后无法恢复，请及时下载保存。</p>
+    <div class="st-modal-btns">
+      <button class="btn btn-ghost btn-sm" type="button" id="delCancel">取消</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="delDownload">下载</button>
+      <button class="btn btn-primary btn-sm" type="button" id="delConfirm">删除</button>
+    </div>
+  </div>
+</div>
 
 
 <!-- ===== Apply modal ===== -->
@@ -3155,9 +3169,8 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
         <span class="tk-time">${t && !isNaN(t) ? t.toLocaleString('zh-CN', {hour12:false}) : '—'}</span>
         <div class="tk-ops">
           <button class="btn ${r.status === 'SUCCEEDED' ? 'btn-primary' : 'btn-ghost'}" type="button" data-row="${i}" data-op="view">${r.status === 'SUCCEEDED' ? '预览' : '详情'}</button>
-          <button class="btn btn-ghost" type="button" data-row="${i}" data-op="check">刷新</button>
-          <button class="btn btn-ghost" type="button" data-row="${i}" data-op="refill">回填</button>
-          <button class="btn btn-ghost" type="button" data-row="${i}" data-op="raw">JSON</button>
+          ${r.status === 'SUCCEEDED' ? `<button class="btn btn-ghost" type="button" data-row="${i}" data-op="refill">编辑</button>` : ''}
+          <button class="btn btn-ghost" type="button" data-row="${i}" data-op="del">删除</button>
         </div></div>`;
     }).join('');
   }
@@ -3167,13 +3180,30 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
     const op = b.dataset.op;
     if(op === 'view'){ location.hash = '#/studio'; showTask(row); }
     if(op === 'refill') refill(row);
-    if(op === 'raw') showRaw(row.latest_response);
-    if(op === 'check'){
-      b.disabled = true;
-      try { const r = await api('/api/status', {task_id: row.task_id}); toast('状态：' + statusText(r.status)); await loadHistory(); }
-      catch(err){ toast(err.message, true); }
-      finally { b.disabled = false; }
-    }
+    if(op === 'del') showDel(row);
+  });
+  /* 删除确认弹窗：提醒不可恢复，提供下载后再删除 */
+  let delRow = null;
+  function showDel(row){ delRow = row; $('delModal').hidden = false; }
+  function hideDel(){ $('delModal').hidden = true; delRow = null; }
+  function dlUrlOf(row){
+    const r = row.latest_response || {};
+    if(Number(row.request?.mode) === 3) return Object.values(mmUrls(r))[0] || null;
+    return videoOf(r);
+  }
+  $('delCancel').addEventListener('click', hideDel);
+  $('delDownload').addEventListener('click', () => {
+    const u = delRow && dlUrlOf(delRow);
+    if(!u){ toast('暂无可下载文件', true); return; }
+    const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $('delConfirm').addEventListener('click', async e => {
+    if(!delRow) return;
+    e.currentTarget.disabled = true;
+    try { await api('/api/delete', {task_id: delRow.task_id}); toast('已删除 ' + delRow.task_id); hideDel(); await loadHistory(); }
+    catch(err){ toast('删除失败：' + err.message, true); }
+    finally { e.currentTarget.disabled = false; }
   });
   $('tkFilters').addEventListener('click', e => {
     const b = e.target.closest('[data-f]'); if(!b) return;

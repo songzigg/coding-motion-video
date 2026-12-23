@@ -790,9 +790,8 @@
         <span class="tk-time">${t && !isNaN(t) ? t.toLocaleString('zh-CN', {hour12:false}) : '—'}</span>
         <div class="tk-ops">
           <button class="btn ${r.status === 'SUCCEEDED' ? 'btn-primary' : 'btn-ghost'}" type="button" data-row="${i}" data-op="view">${r.status === 'SUCCEEDED' ? '预览' : '详情'}</button>
-          <button class="btn btn-ghost" type="button" data-row="${i}" data-op="check">刷新</button>
-          <button class="btn btn-ghost" type="button" data-row="${i}" data-op="refill">回填</button>
-          <button class="btn btn-ghost" type="button" data-row="${i}" data-op="raw">JSON</button>
+          ${r.status === 'SUCCEEDED' ? `<button class="btn btn-ghost" type="button" data-row="${i}" data-op="refill">编辑</button>` : ''}
+          <button class="btn btn-ghost" type="button" data-row="${i}" data-op="del">删除</button>
         </div></div>`;
     }).join('');
   }
@@ -802,13 +801,30 @@
     const op = b.dataset.op;
     if(op === 'view'){ location.hash = '#/studio'; showTask(row); }
     if(op === 'refill') refill(row);
-    if(op === 'raw') showRaw(row.latest_response);
-    if(op === 'check'){
-      b.disabled = true;
-      try { const r = await api('/api/status', {task_id: row.task_id}); toast('状态：' + statusText(r.status)); await loadHistory(); }
-      catch(err){ toast(err.message, true); }
-      finally { b.disabled = false; }
-    }
+    if(op === 'del') showDel(row);
+  });
+  /* 删除确认弹窗：提醒不可恢复，提供下载后再删除 */
+  let delRow = null;
+  function showDel(row){ delRow = row; $('delModal').hidden = false; }
+  function hideDel(){ $('delModal').hidden = true; delRow = null; }
+  function dlUrlOf(row){
+    const r = row.latest_response || {};
+    if(Number(row.request?.mode) === 3) return Object.values(mmUrls(r))[0] || null;
+    return videoOf(r);
+  }
+  $('delCancel').addEventListener('click', hideDel);
+  $('delDownload').addEventListener('click', () => {
+    const u = delRow && dlUrlOf(delRow);
+    if(!u){ toast('暂无可下载文件', true); return; }
+    const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $('delConfirm').addEventListener('click', async e => {
+    if(!delRow) return;
+    e.currentTarget.disabled = true;
+    try { await api('/api/delete', {task_id: delRow.task_id}); toast('已删除 ' + delRow.task_id); hideDel(); await loadHistory(); }
+    catch(err){ toast('删除失败：' + err.message, true); }
+    finally { e.currentTarget.disabled = false; }
   });
   $('tkFilters').addEventListener('click', e => {
     const b = e.target.closest('[data-f]'); if(!b) return;
