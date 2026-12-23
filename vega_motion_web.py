@@ -256,8 +256,8 @@ class Handler(BaseHTTPRequestHandler):
                 # target_seconds 为空表示「自动」时长，由平台按内容决定；脑图（mode=3）无视频概念
                 raw_seconds = data.get("target_seconds")
                 seconds = None if raw_seconds in (None, "") else int(raw_seconds)
-                if seconds is not None and not 30 <= seconds <= 2700:
-                    raise ValueError("时长需在 30 到 2700 秒之间")
+                if seconds is not None and not 30 <= seconds <= 420:
+                    raise ValueError("时长需在 30 到 420 秒之间（最长 7 分钟）")
                 files = []
                 for item in data.get("files") or []:
                     if isinstance(item, dict) and str(item.get("url") or "").strip():

@@ -12,8 +12,8 @@
         <div class="st-sec" id="secDur">
           <div class="st-head"><span class="k">A</span><h3>时长<small>DURATION</small></h3>
             <div class="r"><span class="st-dur" id="stDurVal"></span>自动<button class="st-switch" id="stDurAuto" type="button" role="switch" aria-checked="true" aria-label="自动时长"></button></div></div>
-          <input class="st-range" type="range" id="stDurRange" min="30" max="2700" step="15" value="105" disabled aria-label="目标时长">
-          <div class="st-ruler"><span>0:30</span><span>15:00</span><span>30:00</span><span>45:00</span></div>
+          <input class="st-range" type="range" id="stDurRange" min="30" max="420" step="15" value="105" disabled aria-label="目标时长">
+          <div class="st-ruler"><span>0:30</span><span>2:30</span><span>5:00</span><span>7:00</span></div>
           <div class="st-tip" id="stDurTip"></div>
         </div>
         <div class="st-sec" id="secAvatar">
@@ -111,6 +111,7 @@
         <button type="button" data-f="mindmap"><span class="mono">03</span>文字脑图</button>
         <span class="cnt" id="tkCount">0 TASKS</span>
       </div>
+      <p class="tk-stats" id="tkStats" hidden></p>
       <div class="tk-table" id="tkTable"></div>
       <div class="tk-meta" id="tkPath"></div>
       <div class="tk-raw" id="tkRaw" hidden>

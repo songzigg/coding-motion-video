@@ -143,8 +143,8 @@ def validate_payload(payload):
     if not isinstance(task_id, str) or not 1 <= len(task_id) <= 128 or any(ord(c) < 32 for c in task_id):
         raise ValueError("任务 ID 须为 1–128 个字符且不能包含控制字符")
     seconds = payload.get("target_seconds")
-    if seconds is not None and (type(seconds) is not int or not 30 <= seconds <= 2700):
-        raise ValueError("目标时长须为 30–2700 秒")
+    if seconds is not None and (type(seconds) is not int or not 30 <= seconds <= 420):
+        raise ValueError("目标时长须为 30–420 秒")
     if payload.get("type", 0) != 0 or mode not in (0, 1, 2, 3):
         raise ValueError("type 仅支持 0；mode 仅支持 0、1、2、3")
     if mode == 3:

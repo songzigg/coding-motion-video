@@ -909,6 +909,7 @@ details.st-adv[open] summary{margin-bottom:14px}
 .tk-ops .btn{height:30px;padding:0 11px;font-size:12px}
 .tk-empty{padding:72px 20px;text-align:center;color:var(--text-3);font-size:14px}
 .tk-empty .serif{display:block;font-size:30px;font-style:italic;color:var(--text-2);margin-bottom:8px}
+.tk-stats{margin:10px 0 0;font-family:var(--font-mono);font-size:11.5px;color:var(--text-3);letter-spacing:.02em}
 .tk-meta{margin-top:12px;font-family:var(--font-mono);font-size:11px;color:var(--text-3);word-break:break-all}
 .tk-raw{margin-top:22px;border:1px solid var(--line);background:var(--bg-2)}
 .tk-raw .bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-family:var(--font-mono);font-size:11px;color:var(--text-3);letter-spacing:.06em}
@@ -1474,8 +1475,8 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
         <div class="st-sec" id="secDur">
           <div class="st-head"><span class="k">A</span><h3>时长<small>DURATION</small></h3>
             <div class="r"><span class="st-dur" id="stDurVal"></span>自动<button class="st-switch" id="stDurAuto" type="button" role="switch" aria-checked="true" aria-label="自动时长"></button></div></div>
-          <input class="st-range" type="range" id="stDurRange" min="30" max="2700" step="15" value="105" disabled aria-label="目标时长">
-          <div class="st-ruler"><span>0:30</span><span>15:00</span><span>30:00</span><span>45:00</span></div>
+          <input class="st-range" type="range" id="stDurRange" min="30" max="420" step="15" value="105" disabled aria-label="目标时长">
+          <div class="st-ruler"><span>0:30</span><span>2:30</span><span>5:00</span><span>7:00</span></div>
           <div class="st-tip" id="stDurTip"></div>
         </div>
         <div class="st-sec" id="secAvatar">
@@ -1573,6 +1574,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
         <button type="button" data-f="mindmap"><span class="mono">03</span>文字脑图</button>
         <span class="cnt" id="tkCount">0 TASKS</span>
       </div>
+      <p class="tk-stats" id="tkStats" hidden></p>
       <div class="tk-table" id="tkTable"></div>
       <div class="tk-meta" id="tkPath"></div>
       <div class="tk-raw" id="tkRaw" hidden>
@@ -2448,7 +2450,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
     $('secDur').hidden = mind; $('secAvatar').hidden = mind; $('secVoice').hidden = mind;
     $('stRes').hidden = mind; $('stAspect').hidden = mind; $('stFmts').hidden = !mind;
     $('stGo').textContent = mind ? '生成脑图' : '生成成片';
-    $('stDurTip').textContent = course ? '最短 30 秒。自动：讲完整份课件（约每页 20–40 秒）；指定时长较短时只讲前几页。' : '最长 45 分钟，实际时长会有 ±20% 浮动。';
+    $('stDurTip').textContent = course ? '最短 30 秒、最长 7 分钟。自动：讲完整份课件（约每页 20–40 秒）；指定时长较短时只讲前几页。' : '最长 7 分钟，实际时长会有 ±20% 浮动。';
     $('stAvatarTip').textContent = course ? '默认课件在左、讲师在右，不遮挡课件；也可以在描述里写明位置。' : '默认以小窗出现在画面右下角；也可以在描述里写明位置。';
     $('stVoiceTip').textContent = course ? '自动适配：根据内容匹配音色。点 ▶ 试听。' : '自动适配：讲解、科普类内容配默认女声；片头、动效、氛围短片不配音。点 ▶ 试听。';
     $('stFileTip').textContent = mind ? '可选：最多上传 1 个文件，TXT / MD ≤ 2 MB，PDF / Word / PPT ≤ 40 MB。上传后描述可留空，自动总结成脑图；也可在下方补充要求（如：只要三级、突出数据）。' : course ? '必填：上传 PPT / PPTX / PDF 主课件，保留原页面逐页讲解；还可附加其他参考素材。' : '可选：课件文档 ≤ 40 MB 最多 5 个、TXT/MD ≤ 2 MB 最多 5 个、图片 ≤ 10 MB 最多 10 张、3D 模型 ≤ 40 MB 最多 3 个、视频 ≤ 200 MB 且 ≤ 600 秒最多 1 个。';
@@ -2842,9 +2844,21 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
       renderTable();
     } catch(e){ renderTable('历史加载失败：' + e.message); }
   }
+  // 全量统计：各模式任务数与已完成视频的总分钟数（脑图无时长，只计个数）
+  function updateStats(){
+    const el = $('tkStats');
+    if(!rows.length){ el.hidden = true; return; }
+    const s = {free:{n:0, sec:0}, course:{n:0, sec:0}, mindmap:{n:0, sec:0}};
+    rows.forEach(r => { const k = modeKey(r.request); if(!s[k]) return; s[k].n++; s[k].sec += Number(r.latest_response?.result?.duration) || 0; });
+    el.hidden = false;
+    el.textContent = ['free', 'course', 'mindmap'].map(k =>
+      modeText({mode: k === 'free' ? 0 : k === 'course' ? 2 : 3}) + ' ' + s[k].n + ' 个' + (k === 'mindmap' ? '' : ' · ' + Math.round(s[k].sec / 60) + ' 分钟')
+    ).join(' ｜ ');
+  }
   function renderTable(msg){
     const list = rows.filter(r => filter === 'all' || modeKey(r.request) === filter);
     $('tkCount').textContent = `${list.length} TASKS`;
+    updateStats();
     const head = `<div class="tk-tr th"><span>预览</span><span>内容</span><span>模式</span><span>状态</span><span class="h-time">提交时间</span><span class="h-ops" style="text-align:right">操作</span></div>`;
     if(!list.length){
       $('tkTable').innerHTML = head + `<div class="tk-empty"><span class="serif">Nothing on the timeline.</span>${esc(msg || '暂无任务 · 在「视频生成」里提交后会出现在这里')}</div>`;

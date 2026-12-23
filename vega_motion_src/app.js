@@ -347,7 +347,7 @@
     $('secDur').hidden = mind; $('secAvatar').hidden = mind; $('secVoice').hidden = mind;
     $('stRes').hidden = mind; $('stAspect').hidden = mind; $('stFmts').hidden = !mind;
     $('stGo').textContent = mind ? '生成脑图' : '生成成片';
-    $('stDurTip').textContent = course ? '最短 30 秒。自动：讲完整份课件（约每页 20–40 秒）；指定时长较短时只讲前几页。' : '最长 45 分钟，实际时长会有 ±20% 浮动。';
+    $('stDurTip').textContent = course ? '最短 30 秒、最长 7 分钟。自动：讲完整份课件（约每页 20–40 秒）；指定时长较短时只讲前几页。' : '最长 7 分钟，实际时长会有 ±20% 浮动。';
     $('stAvatarTip').textContent = course ? '默认课件在左、讲师在右，不遮挡课件；也可以在描述里写明位置。' : '默认以小窗出现在画面右下角；也可以在描述里写明位置。';
     $('stVoiceTip').textContent = course ? '自动适配：根据内容匹配音色。点 ▶ 试听。' : '自动适配：讲解、科普类内容配默认女声；片头、动效、氛围短片不配音。点 ▶ 试听。';
     $('stFileTip').textContent = mind ? '可选：最多上传 1 个文件，TXT / MD ≤ 2 MB，PDF / Word / PPT ≤ 40 MB。上传后描述可留空，自动总结成脑图；也可在下方补充要求（如：只要三级、突出数据）。' : course ? '必填：上传 PPT / PPTX / PDF 主课件，保留原页面逐页讲解；还可附加其他参考素材。' : '可选：课件文档 ≤ 40 MB 最多 5 个、TXT/MD ≤ 2 MB 最多 5 个、图片 ≤ 10 MB 最多 10 张、3D 模型 ≤ 40 MB 最多 3 个、视频 ≤ 200 MB 且 ≤ 600 秒最多 1 个。';
@@ -741,9 +741,21 @@
       renderTable();
     } catch(e){ renderTable('历史加载失败：' + e.message); }
   }
+  // 全量统计：各模式任务数与已完成视频的总分钟数（脑图无时长，只计个数）
+  function updateStats(){
+    const el = $('tkStats');
+    if(!rows.length){ el.hidden = true; return; }
+    const s = {free:{n:0, sec:0}, course:{n:0, sec:0}, mindmap:{n:0, sec:0}};
+    rows.forEach(r => { const k = modeKey(r.request); if(!s[k]) return; s[k].n++; s[k].sec += Number(r.latest_response?.result?.duration) || 0; });
+    el.hidden = false;
+    el.textContent = ['free', 'course', 'mindmap'].map(k =>
+      modeText({mode: k === 'free' ? 0 : k === 'course' ? 2 : 3}) + ' ' + s[k].n + ' 个' + (k === 'mindmap' ? '' : ' · ' + Math.round(s[k].sec / 60) + ' 分钟')
+    ).join(' ｜ ');
+  }
   function renderTable(msg){
     const list = rows.filter(r => filter === 'all' || modeKey(r.request) === filter);
     $('tkCount').textContent = `${list.length} TASKS`;
+    updateStats();
     const head = `<div class="tk-tr th"><span>预览</span><span>内容</span><span>模式</span><span>状态</span><span class="h-time">提交时间</span><span class="h-ops" style="text-align:right">操作</span></div>`;
     if(!list.length){
       $('tkTable').innerHTML = head + `<div class="tk-empty"><span class="serif">Nothing on the timeline.</span>${esc(msg || '暂无任务 · 在「视频生成」里提交后会出现在这里')}</div>`;
