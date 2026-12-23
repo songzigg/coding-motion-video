@@ -50,7 +50,7 @@
     $('cDurVal').textContent = state.durAuto ? '' : fmtDur(sec);
     $('cDurRange').value = sec; $('cDurRange').classList.toggle('is-auto', state.durAuto);
     $('cDurRange').setAttribute('aria-valuetext', state.durAuto ? '自动' : fmtDur(sec));
-    $('cDurTip').textContent = course ? '自动：讲完整份课件（约每页 20–40 秒）；指定时长较短时只讲前几页' : '最长 45 分钟，实际时长会有 ±20% 浮动';
+    $('cDurTip').textContent = course ? '最短 30 秒、最长 7 分钟。自动：讲完整份课件（约每页 20–40 秒）；指定时长较短时只讲前几页' : '最长 7 分钟，实际时长会有 ±20% 浮动';
     // 数字人
     const custom = uploads.avatar, face = custom?.localUrl || custom?.url || '';
     const useCustom = state.avatarOn && state.avatar === 'custom';

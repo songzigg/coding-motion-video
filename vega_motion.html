@@ -1636,7 +1636,7 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
             <div class="cr-lb">分辨率</div>
             <div class="cr-seg"><button type="button" class="is-on" aria-pressed="true">1080P</button></div>
             <div class="cr-row"><b>时长</b><span class="v" id="cDurVal"></span><span>自动</span><button class="cr-switch" id="cDurAuto" type="button" role="switch" aria-checked="true" aria-label="自动时长"></button></div>
-            <input class="cr-range" type="range" id="cDurRange" min="30" max="2700" step="15" value="105" aria-label="目标时长">
+            <input class="cr-range" type="range" id="cDurRange" min="30" max="420" step="15" value="105" aria-label="目标时长">
             <p class="cr-hint" id="cDurTip"></p>
           </div>
         </div>
@@ -3247,7 +3247,7 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
     $('cDurVal').textContent = state.durAuto ? '' : fmtDur(sec);
     $('cDurRange').value = sec; $('cDurRange').classList.toggle('is-auto', state.durAuto);
     $('cDurRange').setAttribute('aria-valuetext', state.durAuto ? '自动' : fmtDur(sec));
-    $('cDurTip').textContent = course ? '自动：讲完整份课件（约每页 20–40 秒）；指定时长较短时只讲前几页' : '最长 45 分钟，实际时长会有 ±20% 浮动';
+    $('cDurTip').textContent = course ? '最短 30 秒、最长 7 分钟。自动：讲完整份课件（约每页 20–40 秒）；指定时长较短时只讲前几页' : '最长 7 分钟，实际时长会有 ±20% 浮动';
     // 数字人
     const custom = uploads.avatar, face = custom?.localUrl || custom?.url || '';
     const useCustom = state.avatarOn && state.avatar === 'custom';
