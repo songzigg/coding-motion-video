@@ -16,5 +16,5 @@ python3 tools/vega_motion_src/build.py /Users/songzigg/Downloads/wand-vega-motio
 改完 `app.js` 可先做语法检查：
 
 ```bash
-grep -v '^\s*</\?script>\s*$' tools/vega_motion_src/app.js > /tmp/vm_check.js && node --check /tmp/vm_check.js
+node --check tools/vega_motion_src/app.js
 ```

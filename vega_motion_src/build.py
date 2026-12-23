@@ -119,6 +119,7 @@ src = src[:_fa] + ('<div class="fx-cell fx-cell-video"><div class="fx-cap">流�
     '<video id="fxFlowchart" muted loop playsinline preload="metadata" poster="videos/flowchart.jpg">'
     '<source src="videos/flowchart.mp4" type="video/mp4"></video></div></div>') + src[_fb:]
 rep('</footer>', '</footer>\n' + html)
-rep('</body>', js + '</body>')
+assert '<script' not in js and '</script' not in js, 'app.js / create.js 须为纯 JS，script 标签由这里添加'
+rep('</body>', '\n<script>\n' + js.strip() + '\n</script>\n</body>')
 pathlib.Path(sys.argv[2]).write_text(src, encoding='utf-8')
 print('ok', len(src))

@@ -3208,12 +3208,13 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
     const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
   });
-  $('delConfirm').addEventListener('click', async e => {
+  $('delConfirm').addEventListener('click', async () => {
     if(!delRow) return;
-    e.currentTarget.disabled = true;
-    try { await api('/api/delete', {task_id: delRow.task_id}); toast('已删除 ' + delRow.task_id); hideDel(); await loadHistory(); }
+    const btn = $('delConfirm'), id = delRow.task_id;   // await 之后 e.currentTarget 为 null、delRow 可能已清空，先取出来
+    btn.disabled = true;
+    try { await api('/api/delete', {task_id: id}); toast('已删除 ' + id); hideDel(); await loadHistory(); }
     catch(err){ toast('删除失败：' + err.message, true); }
-    finally { e.currentTarget.disabled = false; }
+    finally { btn.disabled = false; }
   });
   $('tkFilters').addEventListener('click', e => {
     const b = e.target.closest('[data-f]'); if(!b) return;
