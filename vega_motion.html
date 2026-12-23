@@ -1055,6 +1055,159 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
 /* 自定义数字人：照片要求提示 */
 .st-av-rule{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px;padding:9px 11px;border:1px solid color-mix(in oklab,var(--gold) 45%,transparent);border-radius:4px;background:color-mix(in oklab,var(--gold) 10%,transparent);color:var(--text);font-size:12.5px;line-height:1.6}
 .st-av-rule i{flex:none;display:inline-grid;place-items:center;width:16px;height:16px;margin-top:2px;border-radius:50%;background:var(--gold);color:#fff;font-style:normal;font-family:var(--font-mono);font-size:11px;font-weight:700}
+
+/* ================================================================
+   创作首页 #/create —— 按《创作首页开发规范 DESKTOP / V1》
+   ================================================================ */
+.cr{--c-main:#005ec7;--c-text:#121b28;--c-sub:#687689;--c-ph:#818c9b;--c-line:#cfd5de;--c-off:#e9edf2;--c-bg:#f4f5f7;--c-panel:#fff;
+  --c-edge:#b6c2d1;--c-hover:#eaf1fc;--c-hover-ink:#005dc4;--c-shadow:0 8px 24px rgba(35,62,99,.06);--c-pop:0 18px 48px rgba(35,62,99,.18);
+  height:auto;min-height:calc(100vh - 67px);background:var(--c-bg);color:var(--c-text);font-family:"PingFang SC",sans-serif;font-size:15px;line-height:1.5}
+html[data-theme="dark"] .cr{--c-main:#2f7ff0;--c-text:#eef2f7;--c-sub:#9aa7b8;--c-ph:#7f8b9b;--c-line:#374352;--c-off:#1a222c;--c-bg:#0f141a;--c-panel:#171e27;
+  --c-edge:#3b4858;--c-hover:#1d2c42;--c-hover-ink:#8fbcff;--c-shadow:0 8px 24px rgba(0,0,0,.25);--c-pop:0 18px 48px rgba(0,0,0,.55)}
+.cr :focus-visible{outline:2px solid var(--c-main);outline-offset:2px;border-radius:7px}
+.cr #cPrompt:focus-visible{outline:0}   /* 输入框聚焦由外层面板变蓝提示，不再叠一层内框 */
+.cr-wrap{width:min(1060px,92vw);margin:0 auto;padding:62px 0 80px}
+.cr-title{margin:0 0 37px;text-align:center;font-size:40px;font-weight:700;letter-spacing:1px;line-height:1.2}
+
+/* 输入面板 */
+.cr-panel{position:relative;z-index:5;padding:24px;background:var(--c-panel);border:1px solid var(--c-edge);border-radius:13px;box-shadow:var(--c-shadow);transition:border-color .2s}
+.cr-panel:focus-within,.cr-panel.is-over{border-color:var(--c-main)}
+.cr-panel textarea{display:block;width:100%;height:134px;min-height:134px;max-height:320px;field-sizing:content;resize:none;padding:0 2px;border:0;outline:0;background:none;color:var(--c-text);font:400 17px/32.3px "PingFang SC",sans-serif}
+.cr-panel textarea::placeholder{color:var(--c-ph);opacity:1}
+.cr-files{margin:0 0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.cr .st-files:empty{display:none}
+.cr .st-f{border-radius:7px;background:var(--c-bg);border-color:var(--c-line)}
+.cr .st-f .url{display:none}
+.cr-bar{position:relative;display:flex;align-items:center;gap:12px}
+.cr-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 17px;border:1px solid var(--c-line);border-radius:7px;background:var(--c-panel);color:var(--c-text);font-size:15px;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.cr-btn svg{width:14px;height:14px;flex:none}
+.cr-btn:hover,.cr-btn[aria-expanded="true"]{background:var(--c-hover);color:var(--c-hover-ink)}
+.cr-btn[aria-expanded="true"]{border-color:var(--c-main)}
+.cr-btn .sep{margin:0 7px;color:var(--c-line)}
+.cr-caret{width:6px;height:6px;margin:-3px 0 0 8px;border:solid var(--c-sub);border-width:0 1.3px 1.3px 0;transform:rotate(45deg);transition:transform .2s}
+[aria-expanded="true"]>.cr-caret{transform:rotate(225deg);margin-top:3px}
+.cr-count{margin-left:auto;font:12px Menlo,monospace;color:var(--c-sub);white-space:nowrap}
+.cr-count em{font-style:normal;margin-right:12px;color:var(--up)}
+.cr-go{display:inline-flex;align-items:center;justify-content:center;gap:16px;height:44px;margin-left:18px;padding:0 27px;border-radius:7px;background:var(--c-main);color:#fff;font-size:15px;font-weight:600;white-space:nowrap;transition:filter .2s}
+.cr-go:hover:not(:disabled){filter:brightness(1.1)}
+.cr-go svg{width:14px;height:14px}
+.cr-go:disabled{opacity:.7;cursor:progress}
+.cr-go.is-loading svg{display:none}
+.cr-go.is-loading::before{content:"";width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:st-spin .8s linear infinite}
+
+/* 下拉面板 */
+.cr-dd{position:relative}
+.cr-pop{position:absolute;left:0;top:calc(100% + 10px);z-index:20;width:364px;padding:16px;background:var(--c-panel);border:1px solid var(--c-line);border-radius:13px;box-shadow:var(--c-pop)}
+.cr-lb{margin-bottom:8px;font-size:13px;color:var(--c-sub)}
+.cr-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin-bottom:16px;padding:3px;border-radius:8px;background:var(--c-off)}
+.cr-seg button{height:32px;border-radius:6px;font-size:13.5px;color:var(--c-sub);transition:background .2s,color .2s}
+.cr-seg button:hover{color:var(--c-text)}
+.cr-seg button.is-on{background:var(--c-panel);color:var(--c-text);font-weight:500;box-shadow:0 1px 3px rgba(35,62,99,.14)}
+.cr-row{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.cr-row b{margin-right:auto;font-size:15px;font-weight:600}
+.cr-switch{position:relative;width:32px;height:18px;flex:none;border-radius:18px;background:var(--c-edge);transition:background .2s}
+.cr-switch::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.cr-switch[aria-checked="true"]{background:var(--c-main)}
+.cr-switch[aria-checked="true"]::after{transform:translateX(14px)}
+.cr-range{display:block;width:100%;margin:14px 0 10px;accent-color:var(--c-main);cursor:pointer}
+.cr-range.is-auto{opacity:.4}
+.cr-hint{font-size:12.5px;line-height:1.6;color:var(--c-sub)}
+.cr-link{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--c-text)}
+.cr-link svg{width:12px;height:12px}
+.cr-link:hover{color:var(--c-main)}
+.cr-pop-avatar{width:388px}
+.cr-pop-avatar>.cr-hint{margin:6px 0 12px}
+.cr-pop-avatar>.cr-rule{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--c-line)}
+.cr-avs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cr-av{font-size:13px;color:var(--c-sub);text-align:center}
+.cr-av .face{position:relative;display:grid;place-items:center;aspect-ratio:1;margin-bottom:5px;overflow:hidden;border-radius:9px;border:1px solid var(--c-line);background:var(--c-off);font-size:18px;color:var(--c-sub)}
+.cr-av .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cr-av .face svg{width:24px;height:24px}
+.cr-av:hover{color:var(--c-text)}
+.cr-av.is-on{color:var(--c-text);font-weight:600}
+.cr-av.is-on .face{border-color:var(--c-main);box-shadow:0 0 0 1px var(--c-main)}
+#cAvatarCustom{margin-top:12px}
+#cAvatarCustom .cr-seg{margin:10px 0 0}
+.cr-pop-voice{width:340px;padding:8px}
+.cr-pop-voice .cr-lb{padding:10px 10px 0;margin-bottom:4px}
+.cr-sep{margin-top:6px;padding-top:6px;border-top:1px solid var(--c-line)}
+.cr-voices{max-height:212px;overflow-y:auto;scrollbar-width:thin}
+.cr-vo{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;border-radius:8px}
+.cr-vo:hover{background:var(--c-bg)}
+.cr-vo.is-on{background:var(--c-hover)}
+.cr-vo .ic{width:28px;height:28px;margin-left:10px;display:grid;place-items:center;border-radius:50%;background:var(--c-off);color:var(--c-text)}
+.cr-vo button.ic{background:var(--c-panel);border:1px solid var(--c-line)}
+.cr-vo button.ic:hover{border-color:var(--c-main);color:var(--c-main)}
+.cr-vo .ic svg{width:14px;height:14px}
+.cr-vo .pick{position:relative;min-width:0;padding:7px 34px 7px 10px;text-align:left;line-height:1.45}
+.cr-vo .pick b{display:block;font-size:14px;font-weight:600}
+.cr-vo .pick em{margin-left:6px;padding:1px 6px;border-radius:4px;background:var(--c-off);font-style:normal;font-weight:400;font-size:11px;color:var(--c-sub)}
+.cr-vo .pick small{display:block;font-size:12px;color:var(--c-sub)}
+.cr-vo.is-on .pick::after,.cr-fmt.is-on::after{content:"";position:absolute;right:14px;top:50%;width:5px;height:10px;margin-top:-7px;border:solid var(--c-main);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cr-vo .pick:disabled{opacity:.45;cursor:not-allowed}
+.cr-clone{padding:8px 10px 6px}
+.cr-clone .cr-btn{width:100%;justify-content:center;height:36px;font-size:13.5px}
+.cr-clone .st-consent{margin:10px 0 4px;color:var(--c-text)}
+.cr-pop-fmt{width:230px;padding:12px 8px 8px}
+.cr-pop-fmt .cr-lb{padding:0 10px}
+.cr-fmt{position:relative;display:block;width:100%;height:38px;padding:0 12px;border-radius:7px;text-align:left;font-size:14px}
+.cr-fmt:hover{background:var(--c-bg)}
+.cr-fmt.is-on{background:var(--c-hover);font-weight:500}
+.cr-fmt+.cr-fmt{margin-top:2px}
+
+/* 模式 */
+.cr-modes{display:flex;gap:14px;margin-top:18px}
+.cr-mode{position:relative;display:flex;align-items:center;justify-content:space-between;width:165px;height:64px;padding:0 14px 0 15px;overflow:hidden;border:1px solid color-mix(in srgb,var(--c-line) 55%,transparent);border-radius:8px;background:var(--c-off);color:var(--c-sub);font-size:15px;line-height:1.35;text-align:left;transition:background .2s,color .2s}
+.cr-mode small{display:block;margin-bottom:1px;font:10px/1.5 Menlo,monospace}
+.cr-mode svg{width:23px;height:23px;flex:none}
+.cr-mode:hover{color:var(--c-hover-ink);background:var(--c-hover)}
+.cr-mode.is-active{background:var(--c-panel);color:var(--c-text);border-color:var(--c-edge)}
+.cr-mode.is-active small,.cr-mode.is-active svg{color:var(--c-main)}
+.cr-mode.is-active::after{content:"";position:absolute;left:1px;right:1px;bottom:0;height:2px;background:#005fc9}
+
+/* 模板 */
+.cr-tplhead{display:flex;align-items:baseline;gap:16px;margin:50px 0 18px}
+.cr-tplhead h3{font-size:21px;font-weight:700;line-height:1.4}
+.cr-tplhead .en{font:12px Menlo,monospace;color:var(--c-sub)}
+.cr-tplhead .r{margin-left:auto;font-size:12px;color:var(--c-sub)}
+.cr-tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.cr-tpl{padding:0;text-align:left}
+.cr-tpl .cv{width:100%;aspect-ratio:16/9;border-radius:9px;transition:transform .25s,box-shadow .25s}
+.cr-tpl:hover .cv{transform:translateY(-3px);box-shadow:0 14px 28px -12px rgba(35,62,99,.4)}
+.cr-tpl .cv text{font-family:"PingFang SC",sans-serif}
+.cr-tpl .cv .n{font:10px Menlo,monospace}.cr-tpl .cv .t{font-size:25px;font-weight:700}.cr-tpl .cv .s{font-size:13px}
+.cr-tpl .cap{display:flex;align-items:baseline;justify-content:space-between;padding:12px 9px 0 2px}
+.cr-tpl b{font-size:16px;font-weight:700}
+.cr-tpl small{font-size:12px;color:var(--c-sub)}
+.cr-tpl:hover small{color:var(--c-main)}
+
+/* 导航：体验区用「流金 AI 视频平台」；创作首页按规范精简右侧 */
+.brand .name-app,body.app-mode .brand .name-site{display:none}
+body.app-mode .brand .name-app{display:inline;font-weight:700}
+body.create-mode .nav{background:#f4f5f7}
+html[data-theme="dark"] body.create-mode .nav{background:#0f141a}
+body.create-mode .app-tabs{border-left-color:transparent}
+body.create-mode .nav .wrap,body.create-mode .app-tabs{height:66px}
+body.create-mode .nav-right .btn{display:none!important}
+body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
+
+@media (max-width:1100px) and (min-width:761px){.cr-dd[data-dd="voice"] .cr-pop{left:auto;right:0}}
+@media (max-width:860px){.cr-bar{flex-wrap:wrap}}
+@media (max-width:760px){
+  .cr-wrap{padding:36px 0 56px}
+  .cr-title{font-size:30px;margin-bottom:24px}
+  .cr-panel{padding:18px}
+  .cr-bar{gap:10px}
+  .cr-btn{padding:0 13px}
+  .cr-dd{position:static}
+  .cr-pop,.cr-pop-voice,.cr-pop-avatar,.cr-pop-fmt{left:0;right:0;width:auto}
+  .cr-go{width:100%;margin-left:0}
+  .cr-modes{gap:8px}
+  .cr-mode{flex:1;width:auto;min-width:0;padding:0 10px}
+  .cr-mode svg{display:none}
+  .cr-tpls{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.cr *{transition:none!important}}
 </style>
 </head>
 <body>
@@ -1073,10 +1226,10 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
         </g>
         <path d="M20.4 11.2v9.6c0 .85.95 1.3 1.6.85l6.9-4.8c.6-.4.6-1.3 0-1.7l-6.9-4.8c-.65-.45-1.6 0-1.6.85Z" fill="currentColor"/>
       </svg>
-      <span class="name">流金<i>视频播客平台</i></span>
+      <span class="name"><span class="name-site">流金<i>视频播客平台</i></span><span class="name-app">流金 AI 视频平台</span></span>
     </a>
     <nav class="app-tabs" aria-label="在线体验">
-      <a href="#/studio" data-tab="studio"><span class="mono">01</span>视频生成</a>
+      <a href="#/create" data-tab="studio"><span class="mono">01</span>视频生成</a>
       <a href="#/tasks" data-tab="tasks"><span class="mono">02</span>任务管理</a>
     </nav>
     <nav class="nav-links" aria-label="页面导航">
@@ -1094,7 +1247,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
       <span class="svc" id="stSvc"><i></i><span>本机服务</span></span>
       <a class="btn btn-ghost btn-sm only-app" href="#top">产品介绍</a>
       <button class="btn btn-ghost btn-sm" type="button" data-open-apply>申请试用</button>
-      <a class="btn btn-primary btn-sm only-home" href="#/studio">在线体验</a>
+      <a class="btn btn-primary btn-sm only-home" href="#/create">在线体验</a>
     </div>
   </div>
 </header>
@@ -1109,7 +1262,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
       <h1 class="reveal" style="--i:1">用心做好每一帧<span class="en">Every frame counts.</span></h1>
       <p class="reveal" style="--i:2">输入一句话、一篇文章、一份课件或一组数据，流金视频播客平台自动完成内容梳理、分镜编排、数字人出镜、特效与风格匹配、配音配乐，由自研渲染引擎输出可直接交付的成片。文字与数据精准排版、零错字，可批量生产，可二次编辑。</p>
       <div class="cta reveal" style="--i:3">
-        <a class="btn btn-primary" href="#/studio">在线体验</a>
+        <a class="btn btn-primary" href="#/create">在线体验</a>
         <button class="btn btn-ghost" type="button" data-open-apply>申请试用</button>
       </div>
       <div class="note reveal" style="--i:4"><i></i>现已开放在线体验：一句话或一份课件，几分钟出片</div>
@@ -1382,7 +1535,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
       <h2>流金视频播客平台<br>现已开放在线体验<em>让每一帧，都流金。</em></h2>
       <p>上传一份课件、一张数据表或一组商品图，看看它如何把你的内容变成一条可以直接交付的动效成片。</p>
       <div class="cta">
-        <a class="btn btn-primary" href="#/studio">立即在线体验</a>
+        <a class="btn btn-primary" href="#/create">立即在线体验</a>
         <button class="btn btn-ghost" type="button" data-open-apply>前往申请试用</button>
       </div>
       <div class="small">提交申请后，产品团队将在 1–3 个工作日内与您联系</div>
@@ -1460,6 +1613,115 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
     </div>
   </div>
 </footer>
+
+<!-- ===== 在线体验 · 创作首页（填写信息 → 提交 → 跳到 #/studio 看进度与成片） ===== -->
+<div id="view-create" class="app-view cr" hidden>
+  <div class="cr-wrap">
+    <h2 class="cr-title">流金 AI 视频平台</h2>
+
+    <div class="cr-panel" id="cPanel">
+      <textarea id="cPrompt" maxlength="6000" aria-label="描述要生成的内容"></textarea>
+      <div class="st-files cr-files" id="cFiles"></div>
+      <div class="cr-bar" id="cBar">
+        <button class="cr-btn" type="button" id="cAttach">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg><span id="cAttachText">添加素材</span></button>
+        <input type="file" id="cFileInput" multiple hidden>
+
+        <div class="cr-dd" data-dd="spec">
+          <button class="cr-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cPopSpec" aria-label="画幅与时长"><span id="cSpecText">16:9</span><i class="cr-caret" aria-hidden="true"></i></button>
+          <div class="cr-pop" id="cPopSpec" role="dialog" aria-label="画幅与时长" hidden>
+            <div class="cr-lb">画幅</div>
+            <div class="cr-seg" id="cAspect"><button type="button" data-v="16:9">横屏 16:9</button><button type="button" data-v="9:16">竖屏 9:16</button></div>
+            <div class="cr-lb">分辨率</div>
+            <div class="cr-seg"><button type="button" class="is-on" aria-pressed="true">1080P</button></div>
+            <div class="cr-row"><b>时长</b><span class="v" id="cDurVal"></span><span>自动</span><button class="cr-switch" id="cDurAuto" type="button" role="switch" aria-checked="true" aria-label="自动时长"></button></div>
+            <input class="cr-range" type="range" id="cDurRange" min="30" max="2700" step="15" value="105" aria-label="目标时长">
+            <p class="cr-hint" id="cDurTip"></p>
+          </div>
+        </div>
+
+        <div class="cr-dd" data-dd="avatar">
+          <button class="cr-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cPopAvatar"><span id="cAvatarText">数字人</span><i class="cr-caret" aria-hidden="true"></i></button>
+          <div class="cr-pop cr-pop-avatar" id="cPopAvatar" role="dialog" aria-label="数字人" hidden>
+            <div class="cr-row"><b>数字人</b><button class="cr-link" type="button" id="cAvatarUp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg>上传形象</button></div>
+            <input type="file" id="cAvatarInput" accept=".jpg,.jpeg,.png,.webp" hidden>
+            <p class="cr-hint" id="cAvatarTip"></p>
+            <div class="cr-avs" id="cAvatars"></div>
+            <div id="cAvatarCustom" hidden>
+              <div class="st-files" id="cAvatarState"></div>
+              <div class="cr-seg" id="cGender"><button type="button" data-g="">不指定</button><button type="button" data-g="female">女性</button><button type="button" data-g="male">男性</button><button type="button" data-g="cartoon">卡通</button></div>
+            </div>
+            <p class="cr-hint cr-rule">上传形象：请上传正面无遮挡半身/全身照，JPG / PNG / WEBP，不超过 10 MB</p>
+          </div>
+        </div>
+
+        <div class="cr-dd" data-dd="voice">
+          <button class="cr-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cPopVoice"><span id="cVoiceText">自动配音</span><i class="cr-caret" aria-hidden="true"></i></button>
+          <div class="cr-pop cr-pop-voice" id="cPopVoice" role="dialog" aria-label="配音" hidden>
+            <div id="cVoiceTop"></div>
+            <div class="cr-lb cr-sep">预设音色 · 点击左侧按钮可试听</div>
+            <div class="cr-voices" id="cVoices"></div>
+            <div class="cr-sep" id="cVoiceClone"></div>
+            <div class="cr-clone" id="cClone" hidden>
+              <button class="cr-btn" type="button" id="cCloneUp">选择录音文件</button>
+              <input type="file" id="cCloneInput" accept=".wav,.mp3,.m4a,.aac,.ogg,.opus,.flac,.amr,.webm,.mp4,.mov,audio/*" hidden>
+              <div class="st-files" id="cCloneState"></div>
+              <label class="st-consent"><input type="checkbox" id="cConsent">录音是我本人的声音，或已获得声音主人的授权</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="cr-dd" data-dd="fmt">
+          <button class="cr-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cPopFmt"><span id="cFmtText">输出 XMind</span><i class="cr-caret" aria-hidden="true"></i></button>
+          <div class="cr-pop cr-pop-fmt" id="cPopFmt" role="dialog" aria-label="脑图输出格式" hidden>
+            <div class="cr-lb">输出格式 · 可多选</div>
+            <div id="cFmts"></div>
+          </div>
+        </div>
+
+        <span class="cr-count"><em id="cTodo" aria-live="polite"></em><span id="cCount">0 / 6000</span></span>
+        <button class="cr-go" type="button" id="cGo" title="⌘ / Ctrl + Enter"><span id="cGoText">确定</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></button>
+      </div>
+    </div>
+
+    <div class="cr-modes" id="cModes" role="group" aria-label="生成模式">
+      <button class="cr-mode" type="button" data-mode="free"><span><small>MODE 01</small>自由生成</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 4.5c.9 5 2.5 6.6 7.5 7.5-5 .9-6.6 2.5-7.5 7.5-.9-5-2.5-6.6-7.5-7.5 5-.9 6.6-2.5 7.5-7.5ZM19.5 2.5v5M17 5h5"/></svg></button>
+      <button class="cr-mode" type="button" data-mode="course"><span><small>MODE 02</small>课件讲解</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4h20v12.5H2zM12 16.5V21M8 21h8M10.2 7.8v5l4-2.5z"/></svg></button>
+      <button class="cr-mode" type="button" data-mode="mindmap"><span><small>MODE 03</small>文字脑图</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 9h6v6H2zM16 3h6v6h-6zM16 15h6v6h-6zM8 12h4M16 6h-4v12h4"/></svg></button>
+    </div>
+
+    <div class="cr-tplhead"><h3>创作模板</h3><span class="en">TEMPLATES</span><span class="r">点击模板填入提示词</span></div>
+    <div class="cr-tpls" id="cTpls">
+      <button class="cr-tpl" type="button" data-ctpl="0">
+        <svg class="cv" viewBox="0 0 338 190" aria-hidden="true"><defs>
+          <radialGradient id="cvMoon" cx=".38" cy=".32" r=".78"><stop offset="0" stop-color="#f4f1dc"/><stop offset=".62" stop-color="#d5d2bf"/><stop offset="1" stop-color="#8d8f8c"/></radialGradient></defs>
+          <rect width="338" height="190" fill="#122243"/>
+          <g fill="#c9d8f2" opacity=".75"><circle cx="34" cy="16" r="1"/><circle cx="65" cy="6" r="1"/><circle cx="123" cy="22" r="1.2"/><circle cx="154" cy="35" r="1"/><circle cx="10" cy="66" r=".9"/><circle cx="96" cy="60" r="1"/><circle cx="140" cy="78" r="1"/><circle cx="122" cy="98" r="1.2"/><circle cx="18" cy="140" r="1"/><circle cx="60" cy="160" r="1"/><circle cx="93" cy="155" r="1.1"/><circle cx="126" cy="166" r="1"/><circle cx="36" cy="178" r=".9"/><circle cx="156" cy="180" r="1.1"/><circle cx="247" cy="12" r="1"/><circle cx="310" cy="10" r="1"/><circle cx="326" cy="34" r="1.1"/></g>
+          <circle cx="261" cy="128" r="94" fill="#1f417a"/><g fill="none" stroke="#6f95d1" stroke-opacity=".55"><circle cx="261" cy="128" r="111"/><circle cx="261" cy="128" r="87"/><circle cx="261" cy="128" r="74"/></g>
+          <circle cx="261" cy="128" r="61" fill="url(#cvMoon)"/>
+          <g fill="#a9a99c" opacity=".6"><circle cx="235" cy="97" r="10.5"/><circle cx="274" cy="92" r="6.5"/><circle cx="258" cy="111" r="4.5"/><circle cx="225" cy="126" r="5.5"/><circle cx="277" cy="145" r="17"/><circle cx="243" cy="158" r="7.5"/></g>
+          <circle cx="181" cy="45" r="5" fill="#ffc46b"/>
+          <g fill="#fff"><text class="n" x="21" y="33">01 / SCIENCE</text><text class="t" x="21" y="97">月相变化</text><text class="s" x="22" y="125">月亮为什么有圆缺？</text></g></svg>
+        <span class="cap"><b>科普短视频</b><small>自由生成 ↗</small></span></button>
+      <button class="cr-tpl" type="button" data-ctpl="1">
+        <svg class="cv" viewBox="0 0 338 190" aria-hidden="true"><defs><pattern id="cvGrid" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M17 0H0V17" fill="none" stroke="#c9daf8" stroke-width="1"/></pattern></defs>
+          <rect width="338" height="190" fill="#e6eefe"/><rect width="338" height="190" fill="url(#cvGrid)"/>
+          <path d="M183 73 274 53 294 145Z" fill="#fbcf83"/><path d="M183 73 294 145 202 165Z" fill="#3a76dc"/><path d="M183 73 294 145" stroke="#fff" stroke-width="2"/><path d="M198.5 148.4 215.1 144.8 218.6 161.4" fill="none" stroke="#fff" stroke-width="1.7"/>
+          <g fill="#1c418c"><text class="n" x="21" y="33">02 / MATH</text><text class="t" x="21" y="97">勾股定理</text><text class="s" x="22" y="125">a² + b² = c²</text></g><g fill="#122243"><text class="n" x="176" y="126">b</text><text class="n" x="233" y="181">a</text></g></svg>
+        <span class="cap"><b>数学微课</b><small>课件讲解 ↗</small></span></button>
+      <button class="cr-tpl" type="button" data-ctpl="2">
+        <svg class="cv" viewBox="0 0 338 190" aria-hidden="true"><rect width="338" height="190" fill="#deeee7"/>
+          <g fill="none" stroke-width="2.2" stroke-linecap="round"><g stroke="#1f8a7f"><path d="M206 96C222 92 210 39 226 39M269 39H318M269 39C281 39 272 18 284 18H318M269 39C281 39 272 59 284 59H310"/></g><g stroke="#d48d3f"><path d="M206 96H226M269 96H318M269 96C281 96 272 75 284 75H318M269 96C281 96 272 116 284 116H310"/></g><g stroke="#5270b5"><path d="M206 96C222 100 210 153 226 153M269 153H318M269 153C281 153 272 132 284 132H318M269 153C281 153 272 174 284 174H310"/></g></g>
+          <rect x="168" y="82" width="38" height="28" rx="6" fill="#174a45"/><path d="M177 92h20M177 100h13" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <rect x="225" y="28" width="44" height="21" rx="5" fill="#1f8a7f"/><rect x="225" y="85" width="44" height="21" rx="5" fill="#d48d3f"/><rect x="225" y="142" width="44" height="21" rx="5" fill="#5270b5"/>
+          <g fill="#174a45"><text class="n" x="21" y="33">03 / MIND MAP</text><text class="t" x="21" y="97">知识梳理</text><text class="s" x="22" y="125">从笔记到脑图</text></g></svg>
+        <span class="cap"><b>课堂笔记脑图</b><small>文字脑图 ↗</small></span></button>
+    </div>
+  </div>
+</div>
 
 <!-- ===== 在线体验 · 视频生成 ===== -->
 <div id="view-studio" class="app-view" hidden>
@@ -2169,7 +2431,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
   const avatarName = Object.fromEntries(AVATARS.map(a => [a.id, a.n]));
 
   /* ---------- 路由 ---------- */
-  const views = {studio: $('view-studio'), tasks: $('view-tasks')};
+  const views = {create: $('view-create'), studio: $('view-studio'), tasks: $('view-tasks')};
   const heroVideo = document.getElementById('heroVideo');
   function route(){
     const hash = location.hash || '';
@@ -2179,22 +2441,25 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
       if(!name){ leaveApp(); return; }
       document.body.classList.add('app-mode');
       for(const [k, el] of Object.entries(views)) el.hidden = k !== name;
-      document.querySelectorAll('.app-tabs a').forEach(a => a.classList.toggle('is-active', a.dataset.tab === name));
+      document.querySelectorAll('.app-tabs a').forEach(a => a.classList.toggle('is-active', a.dataset.tab === (name === 'create' ? 'studio' : name)));
+      document.body.classList.toggle('create-mode', name === 'create');
       if(heroVideo) heroVideo.pause();
       window.scrollTo({top:0, behavior:'instant'});
       const params = new URLSearchParams(query || '');
-      if(name === 'studio'){
+      if(name !== 'create') closePop();
+      if(name === 'create') enterCreate();
+      if(name === 'studio' || name === 'create'){
         if(params.get('mode') === 'course' || params.get('mode') === 'mindmap') setMode(params.get('mode'));
         if(params.get('mode') === 'template' || params.get('aspect') === '9:16') setAspect('9:16');   // 兼容旧链接：竖屏已并入画幅切换
         if(params.has('tpl')) applyInspire(params.get('tpl'));
-        if(params.toString()) history.replaceState(null, '', '#/studio');
+        if(params.toString()) history.replaceState(null, '', '#/' + name);
       }
       if(name === 'tasks') loadHistory();
     } else leaveApp(hash);
   }
   function leaveApp(hash){
     const wasApp = document.body.classList.contains('app-mode');
-    document.body.classList.remove('app-mode');
+    document.body.classList.remove('app-mode', 'create-mode'); closePop();
     Object.values(views).forEach(el => el.hidden = true);
     if(wasApp){
       if(heroVideo && !matchMedia('(prefers-reduced-motion: reduce)').matches) heroVideo.play().catch(() => {});
@@ -2208,7 +2473,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
   document.querySelectorAll('.sc-item .sc-play[data-play]').forEach(btn => {
     const wrap = document.createElement('div'); wrap.className = 'sc-actions';
     btn.replaceWith(wrap); wrap.appendChild(btn);
-    const a = document.createElement('a'); a.className = 'sc-try'; a.href = '#/studio?tpl=' + btn.dataset.play; a.textContent = '试做';
+    const a = document.createElement('a'); a.className = 'sc-try'; a.href = '#/create?tpl=' + btn.dataset.play; a.textContent = '试做';
     wrap.appendChild(a);
   });
 
@@ -2289,8 +2554,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
     if(progressOnly){   // 进度刷新时只改进度条，避免频繁重绘
       [uploads.avatar, uploads.voice, ...uploads.files].forEach(it => {
         if(!it) return;
-        const el = document.querySelector(`.st-f[data-uid="${it.id}"]`);
-        if(el){ el.style.setProperty('--p', (it.progress || 0).toFixed(1) + '%'); el.querySelector('.mt').textContent = `上传中 ${Math.round(it.progress || 0)}% · ${fmtSize(it.size || 0)}`; }
+        document.querySelectorAll(`.st-f[data-uid="${it.id}"]`).forEach(el => { el.style.setProperty('--p', (it.progress || 0).toFixed(1) + '%'); el.querySelector('.mt').textContent = `上传中 ${Math.round(it.progress || 0)}% · ${fmtSize(it.size || 0)}`; });
       });
       return;
     }
@@ -2307,6 +2571,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
         : `无法上传：${cosHint || '服务端未配置腾讯云 COS（缺少 ' + (cosMissing.join('、') || 'COS_*') + '）'}`;
     });
     if(state.avatar === 'custom') renderAvatars();
+    renderCreate();
   }
   async function addFiles(list, kind){
     if(!cosReady){ toast('未配置腾讯云 COS，无法上传', true); return; }
@@ -2354,7 +2619,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
     drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
     drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('is-over'); addFiles([...e.dataTransfer.files], kind); });
   });
-  document.querySelector('.st-side').addEventListener('click', e => {
+  [document.querySelector('.st-side'), $('view-create')].forEach(root => root.addEventListener('click', e => {
     const b = e.target.closest('[data-fop]'); if(!b) return;
     e.preventDefault();
     const [kind, item] = findUpload(b.closest('.st-f').dataset.uid); if(!item) return;
@@ -2367,12 +2632,12 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
     }
     if(b.dataset.fop === 'remove'){
       if(item.localUrl) URL.revokeObjectURL(item.localUrl);
-      if(kind === 'avatar') uploads.avatar = null;
+      if(kind === 'avatar'){ uploads.avatar = null; if(onCreate()) pickAvatar(''); }
       else if(kind === 'voice'){ if(playing === 'clone') stopAudio(); uploads.voice = null; }
       else uploads.files = uploads.files.filter(x => x !== item);
       renderUploads();
     }
-  });
+  }));
   /* 模板提示词：药丸卡片选择后填入内容框，【】为待替换占位，不替换也可直接提交 */
   const TEMPLATES = [
     {name:'通用模板', icon:'<path d="M12 3l2.7 5.8 6.3.9-4.5 4.4 1.1 6.4L12 17l-5.6 3 1.1-6.4L3 9.7l6.3-.9z"/>',
@@ -2394,6 +2659,8 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
     $('stCount').textContent = `${v.length} / 6000`;
     const n = (v.match(/__[^_]+__|【[^【】]+】/g) || []).length;   // 模板占位符计数（【】与 __ __ 两种写法），全部替换后提示消失
     $('stTodo').textContent = n ? `${n} 处待填` : '';
+    if($('cPrompt').value !== v) $('cPrompt').value = v;   // 创作首页与创作台共用同一份描述
+    $('cCount').textContent = $('stCount').textContent; $('cTodo').textContent = $('stTodo').textContent;
   };
 
   function renderAvatars(){
@@ -2409,6 +2676,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
     $('stAvatars').hidden = !state.avatarOn;
     $('stCustomAvatar').hidden = !(state.avatarOn && state.avatar === 'custom');
     $('stAvatarOn').setAttribute('aria-checked', String(state.avatarOn));
+    renderCreate();
   }
 
   /* 试听 */
@@ -2433,11 +2701,13 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
       <button type="button" class="st-chip ${state.voice===v.id?'is-on':''}" data-id="${v.id}" title="${v.d || ''}" ${v.id==='off' && state.avatarOn ? 'disabled' : ''}>${v.n}${v.d ? `<span class="play ${playing===v.id?'on':''}" data-play="${v.id}" role="button" aria-label="试听${v.n}" title="试听"></span>` : ''}</button>`).join('');
     $('stClone').hidden = state.voice !== 'clone';
     const lb = document.querySelector('#stCloneState [data-fop="listen"]'); if(lb) lb.textContent = playing === 'clone' ? '■' : '▶';
+    renderCreate();
   }
   function syncDuration(){
     $('stDurRange').disabled = state.durAuto;
     $('stDurAuto').setAttribute('aria-checked', String(state.durAuto));
     $('stDurVal').textContent = state.durAuto ? '' : mmss(Number($('stDurRange').value));
+    renderCreate();
   }
   function setMode(mode){
     state.mode = mode;
@@ -2465,21 +2735,23 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
   function renderFmts(){
     $('stFmts').innerHTML = `<span class="fmt-l">输出格式</span><div class="fmt-row">` + MINDMAP_FORMATS.map(f => `
       <button type="button" class="fmt ${state.formats.includes(f) ? 'is-on' : ''}" data-fmt="${f}" aria-pressed="${state.formats.includes(f)}">${FMT_LABEL[f]}</button>`).join('') + `</div>`;
+    renderCreate();
   }
   $('stFmts').addEventListener('click', e => {
-    const b = e.target.closest('[data-fmt]'); if(!b) return;
-    const f = b.dataset.fmt;
+    const b = e.target.closest('[data-fmt]'); if(b) toggleFmt(b.dataset.fmt);
+  });
+  function toggleFmt(f){
     if(state.formats.includes(f)){
       if(state.formats.length === 1){ toast('至少保留一种输出格式', true); return; }
       state.formats = state.formats.filter(x => x !== f);
     } else state.formats.push(f);
     renderFmts();
-  });
+  }
   function applyInspire(key){
     const t = INSPIRE.find(x => x.key === key) || INSPIRE[Number(key)];
     if(!t) return;
     setMode('free');
-    $('stPrompt').value = t.prompt; updateCount(); $('stPrompt').focus();
+    $('stPrompt').value = t.prompt; updateCount(); $(onCreate() ? 'cPrompt' : 'stPrompt').focus();
     toast(`已填入「${t.name}」示例，可修改后生成`);
   }
 
@@ -2488,6 +2760,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
     state.aspect = a;
     $('stAspect').value = a;
     const badge = document.querySelector('#stBody .monitor-top .badge.is-aspect'); if(badge) badge.textContent = a;
+    renderCreate();
   }
   $('stAspect').addEventListener('change', () => setAspect($('stAspect').value));
 
@@ -2504,6 +2777,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
     const b = e.target.closest('[data-g]'); if(!b) return;
     state.gender = b.dataset.g;
     $('stGender').querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b));
+    renderCreate();
   });
   $('stVoices').addEventListener('click', e => {
     const p = e.target.closest('[data-play]');
@@ -2564,20 +2838,23 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
     return data;
   }
   let submitting = false;
-  async function submit(){
-    if(submitting) return;
+  async function submit(){   // 成功返回 true
+    if(submitting) return false;
     let data;
-    try { data = buildPayload(); } catch(e){ toast(e.message, true); return; }
+    try { data = buildPayload(); } catch(e){ toast(e.message, true); return false; }
     submitting = true;
     const btn = $('stGo'); btn.classList.add('is-loading'); btn.textContent = '提交中';
+    $('cGo').disabled = true; $('cGo').classList.add('is-loading'); $('cGoText').textContent = '提交中';
     try {
       const res = await api('/api/submit', data);
       $('stTaskId').value = '';
       toast('任务已提交：' + res.task_id);
       showTask({task_id: res.task_id, status: res.status || 'PENDING', submitted_at: new Date().toISOString(), request: data, latest_response: res});
       $('stPrompt').value = ''; updateCount();   // 提交成功后清空内容框；失败时保留，方便修改重试
-    } catch(e){ toast(e.message, true); }
-    finally { submitting = false; btn.classList.remove('is-loading'); btn.textContent = state.mode === 'mindmap' ? '生成脑图' : '生成成片'; }
+      return true;
+    } catch(e){ toast(e.message, true); return false; }
+    finally { submitting = false; btn.classList.remove('is-loading'); btn.textContent = state.mode === 'mindmap' ? '生成脑图' : '生成成片';
+      $('cGo').disabled = false; $('cGo').classList.remove('is-loading'); $('cGoText').textContent = '确定'; }
   }
 
   /* ---------- 任务状态 ---------- */
@@ -2776,7 +3053,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
     if(act === 'refresh'){ clearTimeout(pollTimer); poll(); }
     if(act === 'refill') refill(current);
     if(act === 'copy') navigator.clipboard?.writeText(current.task_id).then(() => toast('已复制任务 ID'), () => toast(current.task_id));
-    if(act === 'new'){ current = null; clearTimeout(pollTimer); clearInterval(tickTimer); renderStandby(); $('stPrompt').focus(); }
+    if(act === 'new'){ current = null; clearTimeout(pollTimer); clearInterval(tickTimer); renderStandby(); location.hash = '#/create'; }
   });
   async function openVideo(row){
     const win = window.open('', '_blank');
@@ -2796,6 +3073,7 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
     } catch(e){ if(win) win.close(); toast(e.message, true); }
   }
   function refill(row){
+    createSubmitted = false;   // 回填的参数要保留，不在进入创作首页时重置
     const req = row.request || {};
     setMode(modeKey(req));
     if(Number(req.mode) === 3){
@@ -2902,6 +3180,184 @@ html[data-theme="dark"] .theme-tg .i-moon{display:none}
   });
   function showRaw(obj){ $('tkRawPre').textContent = JSON.stringify(obj || {}, null, 2); $('tkRaw').hidden = false; $('tkRaw').scrollIntoView({behavior:'smooth', block:'nearest'}); }
   $('tkRawClose').addEventListener('click', () => { $('tkRaw').hidden = true; });
+
+  /* ================================================================
+     创作首页 #/create：与创作台共用 state / uploads / 提交逻辑，
+     这里只负责另一套界面；提交成功后跳到 #/studio 显示进度与成片。
+     （由 build.py 插入 app.js 的闭包内）
+     ================================================================ */
+  const CR_COPY = {
+    free:    {attach: '添加素材', ph: '输入要生成的内容，例如：\n讲解勾股定理，面向初二学生，配一道例题。\n把上传的文章做成 1 分钟科普视频。'},
+    course:  {attach: '添加课件', ph: '添加课件，描述你希望的讲解方式。\n例如：按页讲解勾股定理，最后带学生完成一道例题。'},
+    mindmap: {attach: '添加文档', ph: '输入主题或添加文档，描述你想生成的脑图。\n例如：整理勾股定理的定义、证明方法和典型例题，生成三级脑图。'}
+  };
+  const CR_TPLS = [
+    {mode: 'free', name: '科普短视频', prompt: '制作一条 1 分钟科普短视频，讲解月亮为什么有圆缺：依次展示新月、上弦月、满月和下弦月，用动画演示月球绕地球公转时被太阳照亮部分的变化，结尾用一句话小结。面向初中生，语气亲切。'},
+    {mode: 'course', name: '数学微课', prompt: '按页讲解这份勾股定理课件：先用图形引出直角三角形三边关系，再推导 a² + b² = c²，重点步骤高亮强调，最后带学生完成一道例题并小结。面向初二学生，语速适中、语气亲切。'},
+    {mode: 'mindmap', name: '课堂笔记脑图', prompt: '把课堂笔记整理成三级脑图：主题为勾股定理，一级分支包括定义、证明方法、典型例题和易错点，每个叶子节点不超过 30 字，突出重点公式。'}
+  ];
+  const CR_FMT = {xmind: 'XMind', json: 'JSON', xml: 'XML', yaml: 'YAML'};
+  const CR_IC = {
+    auto: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="1.5" width="10" height="13" rx="1.5"/><circle cx="8" cy="9.5" r="2.5"/><path d="M8 4.3v.1" stroke-linecap="round" stroke-width="1.8"/></svg>',
+    off: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 6v4h2.5L8.5 13V3L4.5 6zM11 6.5l3 3M14 6.5l-3 3"/></svg>',
+    clone: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2"/></svg>',
+    play: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>',
+    stop: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1"/></svg>',
+    none: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 18 12-12"/></svg>'
+  };
+  const onCreate = () => !$('view-create').hidden;
+  let createSubmitted = false;   // 从这里提交成功过：下次回到创作首页时用干净的参数开始
+
+  // 内容变了才重绘，并保留键盘焦点（按 data-k 找回）
+  function paint(el, html){
+    if(el._html === html) return;
+    const k = el.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    el.innerHTML = el._html = html;
+    if(k) el.querySelector(`[data-k="${k}"]`)?.focus({preventScroll: true});
+  }
+  const press = (root, fn) => root.querySelectorAll('button').forEach(b => { const on = fn(b); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+
+  function renderCreate(){
+    const mode = state.mode, course = mode === 'course', mind = mode === 'mindmap';
+    $('cPrompt').placeholder = CR_COPY[mode].ph;
+    $('cAttachText').textContent = CR_COPY[mode].attach;
+    $('cFileInput').multiple = !mind;
+    $('cFileInput').accept = mind ? '.txt,.md,.pdf,.doc,.docx,.ppt,.pptx' : $('stFileInput').accept;
+    document.querySelectorAll('.cr-mode').forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on); });
+    document.querySelectorAll('.cr-dd').forEach(d => { d.hidden = (d.dataset.dd === 'fmt') !== mind; });
+    // 画幅 / 时长
+    const sec = Number($('stDurRange').value);
+    $('cSpecText').innerHTML = state.aspect + (state.durAuto ? '' : `<span class="sep">|</span>${fmtDur(sec)}`);
+    press($('cAspect'), b => b.dataset.v === state.aspect);
+    $('cDurAuto').setAttribute('aria-checked', String(state.durAuto));
+    $('cDurVal').textContent = state.durAuto ? '' : fmtDur(sec);
+    $('cDurRange').value = sec; $('cDurRange').classList.toggle('is-auto', state.durAuto);
+    $('cDurRange').setAttribute('aria-valuetext', state.durAuto ? '自动' : fmtDur(sec));
+    $('cDurTip').textContent = course ? '自动：讲完整份课件（约每页 20–40 秒）；指定时长较短时只讲前几页' : '最长 45 分钟，实际时长会有 ±20% 浮动';
+    // 数字人
+    const custom = uploads.avatar, face = custom?.localUrl || custom?.url || '';
+    const useCustom = state.avatarOn && state.avatar === 'custom';
+    $('cAvatarText').textContent = !state.avatarOn ? '数字人' : useCustom ? '自定义形象' : avatarName[state.avatar];
+    $('cAvatarTip').textContent = course ? '默认课件在左、讲师在右，可在提示词中指定位置' : '默认显示在画面右下角，可在提示词中指定位置';
+    const av = (id, name, inner, on) => `<button type="button" class="cr-av ${on ? 'is-on' : ''}" data-av="${id}" data-k="av-${id}" aria-pressed="${on}"><span class="face">${inner}</span>${name}</button>`;
+    paint($('cAvatars'), av('', '不使用', CR_IC.none, !state.avatarOn)
+      + AVATARS.map(a => av(a.id, a.n, `${a.n[0]}<img src="${AVATAR_THUMB(a.id)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`, state.avatarOn && state.avatar === a.id)).join('')
+      + (custom ? av('custom', '我的形象', `我<img src="${esc(face)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`, useCustom) : ''));
+    $('cAvatarCustom').hidden = !(useCustom && custom);
+    $('cAvatarState').innerHTML = custom ? fileRow(custom, {thumb: face}) : '';
+    press($('cGender'), b => b.dataset.g === state.gender);
+    // 配音
+    $('cVoiceText').textContent = {auto: '自动配音', off: '不配音', clone: '我的声音'}[state.voice] || voiceName[state.voice];
+    const vo = (id, name, desc, icon, o = {}) => `<div class="cr-vo ${state.voice === id ? 'is-on' : ''}">${o.listen
+        ? `<button type="button" class="ic" data-listen="${id}" data-k="ls-${id}" aria-label="${playing === id ? '停止试听' : '试听'}${name}">${playing === id ? CR_IC.stop : CR_IC.play}</button>`
+        : `<span class="ic">${icon}</span>`}<button type="button" class="pick" data-vo="${id}" data-k="vo-${id}" aria-pressed="${state.voice === id}" ${o.disabled ? 'disabled' : ''}><b>${name}${o.tag ? `<em>${o.tag}</em>` : ''}</b><small>${desc}</small></button></div>`;
+    paint($('cVoiceTop'), vo('auto', '自动适配', '按内容智能匹配音色', CR_IC.auto)
+      + (course ? '' : vo('off', '不配音', state.avatarOn ? '使用数字人时需要配音' : '仅保留配乐和音效，适合动效短片', CR_IC.off, {disabled: state.avatarOn})));
+    paint($('cVoices'), VOICES.filter(v => v.d).map(v => vo(v.id, v.n, v.d, '', {listen: true, tag: /female/.test(v.id) ? '女声' : '男声'})).join(''));
+    paint($('cVoiceClone'), vo('clone', '克隆我的声音', '上传 10–30 秒清晰人声录音', CR_IC.clone));
+    $('cClone').hidden = state.voice !== 'clone';
+    $('cCloneUp').textContent = uploads.voice ? '更换录音文件' : '选择录音文件';
+    $('cCloneState').innerHTML = uploads.voice ? fileRow(uploads.voice, {listen: true}) : '';
+    $('cConsent').checked = $('stConsent').checked;
+    // 脑图格式
+    const f = state.formats;
+    $('cFmtText').textContent = '输出 ' + (CR_FMT[f[0]] || f[0]) + (f.length > 1 ? ` 等 ${f.length} 种` : '');
+    paint($('cFmts'), Object.entries(CR_FMT).map(([k, n]) => `<button type="button" class="cr-fmt ${f.includes(k) ? 'is-on' : ''}" data-fm="${k}" data-k="fm-${k}" aria-pressed="${f.includes(k)}">${n}</button>`).join(''));
+    // 附件
+    $('cFiles').innerHTML = uploads.files.map(x => fileRow(x)).join('');
+  }
+
+  // 清空附件并把参数恢复默认（切换模式、提交后重新开始时用）；输入文字不动
+  function resetParams(){
+    if(playing) stopAudio();
+    uploads.files = [];
+    Object.assign(state, {durAuto: true, avatarOn: false, avatar: 'f_teacher', gender: '', voice: 'auto', formats: ['xmind']});
+    $('stDurRange').value = 105; $('stConsent').checked = false;
+    $('stGender').querySelectorAll('button').forEach(x => x.classList.toggle('is-on', !x.dataset.g));
+    setAspect('16:9'); syncDuration(); renderAvatars(); renderUploads();
+  }
+  function switchMode(mode){
+    if(mode === state.mode) return;
+    closePop();
+    const had = uploads.files.length;
+    resetParams(); setMode(mode);
+    if(had) toast('已切换模式，附件和参数已重置');
+  }
+  function enterCreate(){
+    if(createSubmitted){ createSubmitted = false; resetParams(); setMode(state.mode); }
+    renderCreate();
+  }
+
+  /* 下拉面板：同一时间只开一个；点外面或按 Esc 关闭 */
+  function closePop(refocus){
+    const b = document.querySelector('.cr-dd>.cr-btn[aria-expanded="true"]'); if(!b) return;
+    b.setAttribute('aria-expanded', 'false'); b.nextElementSibling.hidden = true;
+    if(playing) stopAudio();
+    if(refocus) b.focus();
+  }
+  document.querySelectorAll('.cr-dd>.cr-btn').forEach(b => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') === 'true';
+    closePop();
+    if(!open){ b.setAttribute('aria-expanded', 'true'); b.nextElementSibling.hidden = false; }
+  }));
+  // 用捕获阶段判断：面板内的点击可能触发重绘，冒泡到 document 时原节点已不在 DOM 里
+  document.addEventListener('pointerdown', e => { if(!e.target.closest('.cr-dd')) closePop(); }, true);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && onCreate()) closePop(true); });
+
+  $('cModes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if(b) switchMode(b.dataset.mode); });
+  $('cTpls').addEventListener('click', e => {
+    const b = e.target.closest('[data-ctpl]'); if(!b) return;
+    const t = CR_TPLS[Number(b.dataset.ctpl)];
+    switchMode(t.mode);
+    $('stPrompt').value = t.prompt; updateCount();
+    window.scrollTo({top: 0, behavior: 'smooth'}); $('cPrompt').focus({preventScroll: true});
+    toast(`已填入「${t.name}」模板${t.mode === 'course' ? '，请再添加 PPT / PDF 课件' : ''}`);
+  });
+
+  $('cAspect').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if(b) setAspect(b.dataset.v); });
+  $('cDurAuto').addEventListener('click', () => { state.durAuto = !state.durAuto; syncDuration(); });
+  $('cDurRange').addEventListener('input', () => { state.durAuto = false; $('stDurRange').value = $('cDurRange').value; syncDuration(); });
+
+  function pickAvatar(id){
+    state.avatarOn = Boolean(id); if(id) state.avatar = id;
+    if(state.avatarOn && state.voice === 'off'){ state.voice = 'auto'; toast('数字人需要配音，已切换为自动适配'); }
+    renderAvatars(); renderVoices();
+  }
+  $('cAvatars').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if(b) pickAvatar(b.dataset.av); });
+  $('cGender').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if(b) $('stGender').querySelector(`[data-g="${b.dataset.g}"]`).click(); });
+  $('cPopVoice').addEventListener('click', e => {
+    const l = e.target.closest('[data-listen]'); if(l){ toggleAudio(l.dataset.listen); return; }
+    const b = e.target.closest('[data-vo]'); if(b){ state.voice = b.dataset.vo; renderVoices(); }
+  });
+  $('cConsent').addEventListener('change', () => { $('stConsent').checked = $('cConsent').checked; });
+  $('cFmts').addEventListener('click', e => { const b = e.target.closest('[data-fm]'); if(b) toggleFmt(b.dataset.fm); });
+
+  // 选文件：上传形象后自动选用；录音沿用克隆声音
+  const picker = (btn, input, kind) => {
+    $(btn).addEventListener('click', () => { if(cosReady) $(input).click(); else addFiles([], kind); });
+    $(input).addEventListener('change', async () => {
+      const list = [...$(input).files]; $(input).value = '';
+      const before = uploads.avatar;
+      await addFiles(list, kind);
+      if(kind === 'avatar' && uploads.avatar && uploads.avatar !== before) pickAvatar('custom');
+    });
+  };
+  picker('cAttach', 'cFileInput', 'file'); picker('cAvatarUp', 'cAvatarInput', 'avatar'); picker('cCloneUp', 'cCloneInput', 'voice');
+  $('cPanel').addEventListener('dragover', e => { if([...e.dataTransfer.types].includes('Files')){ e.preventDefault(); $('cPanel').classList.add('is-over'); } });
+  $('cPanel').addEventListener('dragleave', e => { if(!$('cPanel').contains(e.relatedTarget)) $('cPanel').classList.remove('is-over'); });
+  $('cPanel').addEventListener('drop', e => { if(!e.dataTransfer.files.length) return; e.preventDefault(); $('cPanel').classList.remove('is-over'); addFiles([...e.dataTransfer.files], 'file'); });
+
+  $('cPrompt').addEventListener('input', () => { $('stPrompt').value = $('cPrompt').value; updateCount(); });
+  $('cPrompt').addEventListener('keydown', e => { if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); createGo(); } });
+  $('cGo').addEventListener('click', createGo);
+  async function createGo(){
+    closePop();
+    if(!$('stPrompt').value.trim()){
+      if(!uploads.files.length){ toast(state.mode === 'free' ? '请先描述要生成的内容' : '请先输入内容，或' + CR_COPY[state.mode].attach, true); $('cPrompt').focus(); return; }
+      if(state.mode === 'free'){ toast('请补充描述：希望用这些素材生成什么内容', true); $('cPrompt').focus(); return; }
+    }
+    if(await submit()){ createSubmitted = true; if(onCreate()) location.hash = '#/studio'; }
+  }
 
   /* ---------- 服务状态 & 初始化 ---------- */
   async function checkCos(){
