@@ -1,6 +1,7 @@
   /* ================================================================
      创作首页 #/create：与创作台共用 state / uploads / 提交逻辑，
-     这里只负责另一套界面；提交成功后跳到 #/studio 显示进度与成片。
+     这里只负责另一套界面；点「确定」把参数带到 #/studio，由创作台提交。
+     每次进入都从空白开始，不保留上次或其他任务的参数。
      （由 build.py 插入 app.js 的闭包内）
      ================================================================ */
   const CR_COPY = {
@@ -23,7 +24,6 @@
     none: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 18 12-12"/></svg>'
   };
   const onCreate = () => !$('view-create').hidden;
-  let createSubmitted = false;   // 从这里提交成功过：下次回到创作首页时用干净的参数开始
 
   // 内容变了才重绘，并保留键盘焦点（按 data-k 找回）
   function paint(el, html){
@@ -84,7 +84,7 @@
     $('cFiles').innerHTML = uploads.files.map(x => fileRow(x)).join('');
   }
 
-  // 清空附件并把参数恢复默认（切换模式、提交后重新开始时用）；输入文字不动
+  // 清空附件并把参数恢复默认（切换模式时用）；输入文字不动
   function resetParams(){
     if(playing) stopAudio();
     uploads.files = [];
@@ -100,10 +100,15 @@
     resetParams(); setMode(mode);
     if(had) toast('已切换模式，附件和参数已重置');
   }
-  function enterCreate(){
-    if(createSubmitted){ createSubmitted = false; resetParams(); setMode(state.mode); }
-    renderCreate();
+  // 全部恢复成初始状态：模式、文字、附件、数字人照片、录音和高级设置都清空
+  function resetAll(){
+    uploads.avatar = null; uploads.voice = null;
+    resetParams(); setMode('free');
+    $('stPrompt').value = ''; updateCount();
+    $('stRes').value = '1080p'; $('stModel').value = 'wand-vega-motion-1.0-lite';
+    ['stAppid', 'stCallback', 'stTaskId'].forEach(id => { $(id).value = ''; });
   }
+  function enterCreate(){ resetAll(); renderCreate(); }
   // 把创作首页填好的参数同步到创作台（模式/画幅/时长/数字人/配音/素材/脑图格式/描述）
   function syncStudioUI(){
     setMode(state.mode);

@@ -484,7 +484,6 @@
     try {
       const res = await api('/api/submit', data);
       $('stTaskId').value = '';
-      createSubmitted = true;   // 提交成功后，下次回到创作首页用干净的参数开始
       toast('任务已提交：' + res.task_id);
       showTask({task_id: res.task_id, status: res.status || 'PENDING', submitted_at: new Date().toISOString(), request: data, latest_response: res});
       $('stPrompt').value = ''; updateCount();   // 提交成功后清空内容框；失败时保留，方便修改重试
@@ -744,7 +743,6 @@
     $('stTaskId').value = '';         // 每次提交须使用新的任务 ID
   }
   function refill(row){
-    createSubmitted = false;   // 回填的参数要保留，不在进入创作首页时重置
     fillParams(row);
     if(location.hash !== '#/studio') location.hash = '#/studio';
     toast('已填入该任务的参数，可修改后重新提交');
