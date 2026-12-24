@@ -273,22 +273,6 @@
       renderUploads();
     }
   }));
-  /* 模板提示词：药丸卡片选择后填入内容框，【】为待替换占位，不替换也可直接提交 */
-  const TEMPLATES = [
-    {name:'通用模板', icon:'<path d="M12 3l2.7 5.8 6.3.9-4.5 4.4 1.1 6.4L12 17l-5.6 3 1.1-6.4L3 9.7l6.3-.9z"/>',
-     prompt:'一个【主题/内容类型】讲解视频，使用附件提供的【核心素材：PPT高清截图、LOGO、图表等】作为核心素材，按照【素材原有顺序 / 讲稿顺序】逐页制作镜头，时长【X分钟 / 跟随内容自适应】。风格：【风格关键词，如正式汇报、沉稳大气】，主色根据【PPT色调 / 品牌VI】确定。要求：镜头缓慢推镜/平移，淡入平滑转场，镜头之间穿插【相关写实实拍素材】，画中画融合，数据页面延长停留并配合高亮强调。面向【目标受众】，语气「【语气描述，如亲切自然、像行业专家做介绍】」，每页先概括再展开，重点内容配合高亮讲解，开篇点题【核心主张 / 一句话定位】，结尾做「一段小结」，讲清【总结要点：价值与下一步】。'}
-  ];
-  function renderTpls(){
-    $('stTpls').innerHTML = TEMPLATES.map((t, i) => `
-      <button type="button" class="tpl" data-tpl="${i}" role="option" aria-label="模板：${t.name}"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg></span><b>${t.name}</b></button>`).join('');
-  }
-  function applyTpl(i){
-    const t = TEMPLATES[i]; if(!t) return;
-    $('stPrompt').value = t.prompt; updateCount(); $('stPrompt').focus();
-    toast(`已填入「${t.name}」模板，请把【待填】部分替换为具体内容`);
-  }
-  $('stTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if(b) applyTpl(Number(b.dataset.tpl)); });
-
   const updateCount = () => {
     const v = $('stPrompt').value;
     $('stCount').textContent = `${v.length} / 6000`;
@@ -377,7 +361,6 @@
     $('stFileTip').textContent = mind ? '可选：最多上传 1 个文件，TXT / MD ≤ 2 MB，PDF / Word / PPT ≤ 40 MB。上传后描述可留空，自动总结成脑图；也可在下方补充要求（如：只要三级、突出数据）。' : course ? '必填：上传 PPT / PPTX / PDF 主课件，保留原页面逐页讲解；还可附加其他参考素材。' : '可选：课件文档 ≤ 40 MB 最多 5 个、TXT/MD ≤ 2 MB 最多 5 个、图片 ≤ 10 MB 最多 10 张、3D 模型 ≤ 40 MB 最多 3 个、视频 ≤ 200 MB 且 ≤ 600 秒最多 1 个。';
     $('stPrompt').placeholder = mind ? '输入主题或提炼要求。例如：\n软件测试方法的分类；叶子不超过50字，树不超过5层' : course ? '补充讲解语气、受众和重点。例如：面向初二，语气亲切，结尾做一段小结。\n（可留空，默认逐页讲解课件）' : '输入要生成的内容。例如：\n讲解勾股定理，面向初二学生，配一道例题\n做一条 30 秒手机竖屏（9:16）短视频，介绍新品咖啡机的三个卖点\n把上传的文章做成 1 分钟科普视频';
     const badge = document.querySelector('#stBody .monitor-top .badge.is-aspect'); if(badge) badge.textContent = mind ? 'MINDMAP' : state.aspect;
-    $('stTpls').hidden = mind;          // 脑图模式不显示模板卡
     $('mmHint').hidden = !mind;         // 输入框下的留空提示
     $('stPrompt').style.height = mind ? '160px' : '';   // 脑图内容框加高
     renderVoices(); if(mind) renderFmts();
@@ -892,7 +875,7 @@
       if(latest && !TERMINAL.includes(latest.status) && !current) showTask(latest);   // 继续跟踪未完成任务
     } catch(_){ el.className = 'svc err'; el.lastChild.textContent = '本机服务异常'; }
   }
-  renderAvatars(); renderTpls(); setMode('free'); syncDuration(); updateCount(); renderStandby();
+  renderAvatars(); setMode('free'); syncDuration(); updateCount(); renderStandby();
   route(); checkService(); checkCos();
   /* ---------- 底部 CTA 集锦：进入视口才加载播放，离开暂停；减少动态效果时只显示封面 ---------- */
   const reel = document.getElementById('ctaReel');
