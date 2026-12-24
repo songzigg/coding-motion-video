@@ -113,7 +113,7 @@
   });
 
   /* ---------- 创作台状态 ---------- */
-  const state = {mode:'free', aspect:'16:9', formats:['xmind'], durAuto:true, avatarOn:false, avatar:'f_teacher', gender:'', voice:'auto'};
+  const state = {mode:'free', aspect:'16:9', formats:['xmind'], durAuto:true, avatarOn:true, avatar:'f_teacher', gender:'', voice:'auto'};
   /* ---------- 本地上传 → 腾讯云 COS ---------- */
   const MB = 1e6;
   const LIMITS = {
@@ -331,9 +331,28 @@
   audio.addEventListener('ended', () => { playing = null; renderVoices(); });
   audio.addEventListener('error', () => { if(playing){ playing = null; renderVoices(); toast('试听音频加载失败，请检查网络', true); } });
 
+  const VOICE_IC = {
+    auto: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="1.5" width="10" height="13" rx="1.5"/><circle cx="8" cy="9.5" r="2.5"/><path d="M8 4.3v.1" stroke-linecap="round" stroke-width="1.8"/></svg>',
+    off: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 6v4h2.5L8.5 13V3L4.5 6zM11 6.5l3 3M14 6.5l-3 3"/></svg>',
+    clone: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2"/></svg>',
+    play: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>',
+    stop: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1"/></svg>'
+  };
+  // 配音列表：与创作首页一致的行式风格（图标 + 名称/标签/说明 + 试听按钮，选中打勾）
   function renderVoices(){
-    $('stVoices').innerHTML = VOICES.filter(v => !(v.freeOnly && state.mode === 'course')).map(v => `
-      <button type="button" class="st-chip ${state.voice===v.id?'is-on':''}" data-id="${v.id}" title="${v.d || ''}" ${v.id==='off' && state.avatarOn ? 'disabled' : ''}>${v.n}${v.d ? `<span class="play ${playing===v.id?'on':''}" data-play="${v.id}" role="button" aria-label="试听${v.n}" title="试听"></span>` : ''}</button>`).join('');
+    const avatarLabel = state.avatar === 'custom' ? '自定义形象' : (avatarName[state.avatar] || '数字人');
+    const row = (id, name, desc, icon, o = {}) => `<div class="st-vo ${state.voice === id ? 'is-on' : ''}">
+      ${o.listen
+        ? `<button type="button" class="ic" data-play="${id}" aria-label="${playing === id ? '停止试听' : '试听'}${name}" title="${playing === id ? '停止试听' : '试听'}">${playing === id ? VOICE_IC.stop : VOICE_IC.play}</button>`
+        : `<span class="ic">${icon}</span>`}
+      <button type="button" class="pick" data-id="${id}" aria-pressed="${state.voice === id}" ${o.disabled ? 'disabled' : ''}><b>${name}${o.tag ? `<em>${o.tag}</em>` : ''}</b><small>${desc}</small></button>
+    </div>`;
+    $('stVoices').innerHTML =
+      `<div class="st-vo-group">${row('auto', '自动适配', state.avatarOn ? `按内容和「${avatarLabel}」自动匹配` : '按内容智能匹配音色', VOICE_IC.auto)}${state.mode === 'course' ? '' : row('off', '不配音', state.avatarOn ? '使用数字人时需要配音' : '仅保留配乐和音效，适合动效短片', VOICE_IC.off, {disabled: state.avatarOn})}</div>` +
+      `<div class="st-vo-sep">预设音色 · 点击左侧按钮可试听</div>` +
+      `<div class="st-vo-list">${VOICES.filter(v => v.d).map(v => row(v.id, v.n, v.d, '', {listen: true, tag: /female/.test(v.id) ? '女声' : '男声'})).join('')}</div>` +
+      `<div class="st-vo-sep"></div>` +
+      row('clone', '克隆我的声音', '上传 10–30 秒清晰人声录音', VOICE_IC.clone);
     $('stClone').hidden = state.voice !== 'clone';
     const lb = document.querySelector('#stCloneState [data-fop="listen"]'); if(lb) lb.textContent = playing === 'clone' ? '■' : '▶';
     renderCreate();
@@ -355,7 +374,6 @@
     $('stGo').textContent = mind ? '生成脑图' : '生成成片';
     $('stDurTip').textContent = course ? '最短 30 秒、最长 7 分钟。自动：讲完整份课件（约每页 20–40 秒）；指定时长较短时只讲前几页。' : '最长 7 分钟，实际时长会有 ±20% 浮动。';
     $('stAvatarTip').textContent = course ? '默认课件在左、讲师在右，不遮挡课件；也可以在描述里写明位置。' : '默认以小窗出现在画面右下角；也可以在描述里写明位置。';
-    $('stVoiceTip').textContent = course ? '自动适配：根据内容匹配音色。点 ▶ 试听。' : '自动适配：讲解、科普类内容配默认女声；片头、动效、氛围短片不配音。点 ▶ 试听。';
     $('stFileTip').textContent = mind ? '可选：最多上传 1 个文件，TXT / MD ≤ 2 MB，PDF / Word / PPT ≤ 40 MB。上传后描述可留空，自动总结成脑图；也可在下方补充要求（如：只要三级、突出数据）。' : course ? '必填：上传 PPT / PPTX / PDF 主课件，保留原页面逐页讲解；还可附加其他参考素材。' : '可选：课件文档 ≤ 40 MB 最多 5 个、TXT/MD ≤ 2 MB 最多 5 个、图片 ≤ 10 MB 最多 10 张、3D 模型 ≤ 40 MB 最多 3 个、视频 ≤ 200 MB 且 ≤ 600 秒最多 1 个。';
     $('stPrompt').placeholder = mind ? '输入主题或提炼要求。例如：\n软件测试方法的分类；叶子不超过50字，树不超过5层' : course ? '补充讲解语气、受众和重点。例如：面向初二，语气亲切，结尾做一段小结。\n（可留空，默认逐页讲解课件）' : '输入要生成的内容。例如：\n讲解勾股定理，面向初二学生，配一道例题\n做一条 30 秒手机竖屏（9:16）短视频，介绍新品咖啡机的三个卖点\n把上传的文章做成 1 分钟科普视频';
     const badge = document.querySelector('#stBody .monitor-top .badge.is-aspect'); if(badge) badge.textContent = mind ? 'MINDMAP' : state.aspect;
@@ -417,7 +435,7 @@
   $('stVoices').addEventListener('click', e => {
     const p = e.target.closest('[data-play]');
     if(p){ e.stopPropagation(); toggleAudio(p.dataset.play); return; }
-    const b = e.target.closest('.st-chip'); if(!b || b.disabled) return;
+    const b = e.target.closest('.pick'); if(!b || b.disabled) return;
     state.voice = b.dataset.id; renderVoices();
   });
   $('stPrompt').addEventListener('input', updateCount);
@@ -483,6 +501,7 @@
     try {
       const res = await api('/api/submit', data);
       $('stTaskId').value = '';
+      createSubmitted = true;   // 提交成功后，下次回到创作首页用干净的参数开始
       toast('任务已提交：' + res.task_id);
       showTask({task_id: res.task_id, status: res.status || 'PENDING', submitted_at: new Date().toISOString(), request: data, latest_response: res});
       $('stPrompt').value = ''; updateCount();   // 提交成功后清空内容框；失败时保留，方便修改重试
@@ -707,8 +726,8 @@
       if(win){ win.opener = null; win.location.replace(url); } else location.href = url;
     } catch(e){ if(win) win.close(); toast(e.message, true); }
   }
-  function refill(row){
-    createSubmitted = false;   // 回填的参数要保留，不在进入创作首页时重置
+  // 把任务参数同步到左侧配置区（模式 / 时长 / 数字人 / 配音 / 素材等）
+  function fillParams(row){
     const req = row.request || {};
     setMode(modeKey(req));
     if(Number(req.mode) === 3){
@@ -740,6 +759,10 @@
     $('stAppid').value = req.appid || '';
     $('stCallback').value = req.callback_url || '';
     $('stTaskId').value = '';         // 每次提交须使用新的任务 ID
+  }
+  function refill(row){
+    createSubmitted = false;   // 回填的参数要保留，不在进入创作首页时重置
+    fillParams(row);
     if(location.hash !== '#/studio') location.hash = '#/studio';
     toast('已填入该任务的参数，可修改后重新提交');
   }
@@ -751,7 +774,6 @@
     try {
       const data = await api('/api/history');
       rows = data.rows || [];
-      $('tkPath').textContent = 'HISTORY · ' + data.historyPath;
       renderTable();
     } catch(e){ renderTable('历史加载失败：' + e.message); }
   }
@@ -803,7 +825,7 @@
     const b = e.target.closest('[data-op]'); if(!b) return;
     const row = rows[Number(b.dataset.row)]; if(!row) return;
     const op = b.dataset.op;
-    if(op === 'view'){ location.hash = '#/studio'; showTask(row); }
+    if(op === 'view'){ location.hash = '#/studio'; fillParams(row); showTask(row); }
     if(op === 'refill') refill(row);
     if(op === 'del') showDel(row);
   });

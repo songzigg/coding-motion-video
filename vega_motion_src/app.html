@@ -18,9 +18,9 @@
         </div>
         <div class="st-sec" id="secAvatar">
           <div class="st-head"><span class="k">B</span><h3>数字人<small>AVATAR</small></h3>
-            <div class="r"><button class="st-switch" id="stAvatarOn" type="button" role="switch" aria-checked="false" aria-label="启用数字人"></button></div></div>
+            <div class="r"><button class="st-switch" id="stAvatarOn" type="button" role="switch" aria-checked="true" aria-label="启用数字人"></button></div></div>
           <div class="st-tip" id="stAvatarTip"></div>
-          <div class="st-avatars" id="stAvatars" hidden></div>
+          <div class="st-avatars" id="stAvatars"></div>
           <div class="st-panel" id="stCustomAvatar" hidden>
             <p>上传一张正面、清晰、光线均匀的半身或全身照（JPG / PNG / WEBP，不超过 10 MB），用作本次任务的临时数字人。</p>
             <div class="st-av-rule" role="note"><i aria-hidden="true">!</i>请上传正面无遮挡半身/全身照；侧脸、遮挡面部（口罩、墨镜、手挡）、多人合照等可能导致生成效果不佳。</div>
@@ -34,8 +34,7 @@
         </div>
         <div class="st-sec" id="secVoice">
           <div class="st-head"><span class="k">C</span><h3>配音<small>VOICE</small></h3></div>
-          <div class="st-tip" id="stVoiceTip"></div>
-          <div class="st-chips" id="stVoices"></div>
+          <div class="st-voices" id="stVoices"></div>
           <div class="st-panel" id="stClone" hidden>
             <p>提供一段 10–30 秒本人清晰说话的录音（单人、安静环境、无背景音乐），WAV / MP3 / M4A 等格式，文件不超过 30 MB。</p>
             <label class="st-drop" data-drop="voice"><input type="file" id="stCloneFile" accept=".wav,.mp3,.m4a,.aac,.ogg,.opus,.flac,.amr,.webm,.mp4,.mov,audio/*" hidden>
@@ -113,7 +112,6 @@
       </div>
       <p class="tk-stats" id="tkStats" hidden></p>
       <div class="tk-table" id="tkTable"></div>
-      <div class="tk-meta" id="tkPath"></div>
       <div class="tk-raw" id="tkRaw" hidden>
         <div class="bar"><span>RESPONSE · 接口返回</span><button class="btn btn-ghost btn-sm" type="button" id="tkRawClose" style="height:28px">收起</button></div>
         <pre id="tkRawPre"></pre>

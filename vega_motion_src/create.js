@@ -88,7 +88,7 @@
   function resetParams(){
     if(playing) stopAudio();
     uploads.files = [];
-    Object.assign(state, {durAuto: true, avatarOn: false, avatar: 'f_teacher', gender: '', voice: 'auto', formats: ['xmind']});
+    Object.assign(state, {durAuto: true, avatarOn: true, avatar: 'f_teacher', gender: '', voice: 'auto', formats: ['xmind']});
     $('stDurRange').value = 105; $('stConsent').checked = false;
     $('stGender').querySelectorAll('button').forEach(x => x.classList.toggle('is-on', !x.dataset.g));
     setAspect('16:9'); syncDuration(); renderAvatars(); renderUploads();
@@ -103,6 +103,15 @@
   function enterCreate(){
     if(createSubmitted){ createSubmitted = false; resetParams(); setMode(state.mode); }
     renderCreate();
+  }
+  // 把创作首页填好的参数同步到创作台（模式/画幅/时长/数字人/配音/素材/脑图格式/描述）
+  function syncStudioUI(){
+    setMode(state.mode);
+    setAspect(state.aspect);
+    syncDuration();
+    renderAvatars(); renderVoices(); renderUploads();
+    if(state.mode === 'mindmap') renderFmts();
+    updateCount();
   }
 
   /* 下拉面板：同一时间只开一个；点外面或按 Esc 关闭 */
@@ -167,11 +176,16 @@
   $('cPrompt').addEventListener('input', () => { $('stPrompt').value = $('cPrompt').value; updateCount(); });
   $('cPrompt').addEventListener('keydown', e => { if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); createGo(); } });
   $('cGo').addEventListener('click', createGo);
-  async function createGo(){
+  function createGo(){
     closePop();
     if(!$('stPrompt').value.trim()){
       if(!uploads.files.length){ toast(state.mode === 'free' ? '请先描述要生成的内容' : '请先输入内容，或' + CR_COPY[state.mode].attach, true); $('cPrompt').focus(); return; }
       if(state.mode === 'free'){ toast('请补充描述：希望用这些素材生成什么内容', true); $('cPrompt').focus(); return; }
     }
-    if(await submit()){ createSubmitted = true; if(onCreate()) location.hash = '#/studio'; }
+    try { buildPayload(); } catch(e){ toast(e.message, true); $('cPrompt').focus(); return; }
+    // 只把参数带入创作台，不在这里生成任务；由创作台的「生成成片 / 生成脑图」按钮提交
+    syncStudioUI();
+    current = null; clearTimeout(pollTimer); clearInterval(tickTimer); renderStandby();
+    location.hash = '#/studio';
+    toast(state.mode === 'mindmap' ? '参数已带入创作台，点击「生成脑图」开始生成' : '参数已带入创作台，点击「生成成片」开始生成');
   }

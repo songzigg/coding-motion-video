@@ -731,16 +731,25 @@ body:not(.app-mode) .only-app{display:none!important}
 .st-av.is-on{color:var(--text)}
 .st-av.is-on .face{border:1.5px solid var(--accent)}
 .st-av.is-on .face::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg-2);z-index:2}
-.st-chips{display:flex;flex-wrap:wrap;gap:8px}
-.st-chip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border:1px solid var(--line-strong);border-radius:999px;font-size:13px;color:var(--text-2);transition:all .25s var(--ease-out)}
-.st-chip:hover:not(:disabled){border-color:var(--text-3);color:var(--text)}
-.st-chip.is-on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.st-chip:disabled{opacity:.4;cursor:not-allowed}
-.st-chip .play{width:18px;height:18px;margin-right:-6px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);transition:background .2s}
-.st-chip .play::before{content:"";width:0;height:0;border-left:5px solid currentColor;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;margin-left:1px}
-.st-chip .play.on::before{width:6px;height:6px;border:0;background:currentColor;margin:0;border-radius:1px}
-.st-chip .play:hover{background:rgba(255,255,255,.18)}
-.st-chip .play.on{animation:st-pulse 1.2s ease-in-out infinite}
+.st-voices{display:flex;flex-direction:column}
+.st-vo-group,.st-vo-list{display:flex;flex-direction:column;gap:2px}
+.st-vo-list{max-height:260px;overflow-y:auto;scrollbar-width:thin}
+.st-vo-list::-webkit-scrollbar{width:6px}
+.st-vo-list::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:6px}
+.st-vo{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;border-radius:8px;transition:background .2s}
+.st-vo:hover{background:var(--surface)}
+.st-vo.is-on{background:var(--accent-soft)}
+.st-vo .ic{width:28px;height:28px;margin-left:10px;display:grid;place-items:center;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--text-2);flex:none}
+.st-vo button.ic{cursor:pointer;transition:border-color .2s,color .2s}
+.st-vo button.ic:hover{border-color:var(--accent);color:var(--accent)}
+.st-vo .ic svg{width:14px;height:14px}
+.st-vo .pick{position:relative;min-width:0;padding:7px 34px 7px 10px;text-align:left;line-height:1.45;color:var(--text)}
+.st-vo .pick b{display:block;font-size:14px;font-weight:600}
+.st-vo .pick em{margin-left:6px;padding:1px 6px;border:1px solid var(--line);border-radius:4px;background:var(--surface);font-style:normal;font-weight:400;font-size:11px;color:var(--text-3)}
+.st-vo .pick small{display:block;font-size:12px;color:var(--text-3)}
+.st-vo.is-on .pick::after{content:"";position:absolute;right:12px;top:50%;width:5px;height:10px;margin-top:-8px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.st-vo .pick:disabled{opacity:.45;cursor:not-allowed}
+.st-vo-sep{margin:8px 0 4px;padding:10px 10px 0;border-top:1px solid var(--line);font-size:12px;color:var(--text-3)}
 @keyframes st-pulse{50%{box-shadow:0 0 0 4px rgba(26,111,255,.25)}}
 .st-panel{margin-top:14px;padding:14px 14px 2px;background:var(--bg);border:1px solid var(--line);border-left:2px solid var(--accent);border-radius:0 4px 4px 0}
 .st-panel p{font-size:12.5px;color:var(--text-2);line-height:1.7;margin-bottom:12px}
@@ -812,10 +821,11 @@ details.st-adv[open] summary{margin-bottom:14px}
 .st-composer textarea:focus{border-color:var(--accent)}
 .st-composer textarea::placeholder{color:var(--text-3)}
 .st-cfoot{display:flex;align-items:center;gap:10px;margin-top:8px}
-.st-cfoot select{height:36px;padding:0 30px 0 12px;border:1px solid var(--line-strong);border-radius:4px;background:var(--bg-2) linear-gradient(45deg,transparent 50%,var(--text-3) 50%) no-repeat calc(100% - 15px) 50%/5px 5px;color:var(--text);font-family:var(--font-mono);font-size:12px;-webkit-appearance:none;appearance:none;cursor:pointer}
+.st-cfoot select{width:104px;height:36px;padding:0 26px 0 12px;border:1px solid var(--line-strong);border-radius:4px;background:var(--bg-2) linear-gradient(45deg,transparent 50%,var(--text-3) 50%) no-repeat calc(100% - 15px) 50%/5px 5px;color:var(--text);font-family:var(--font-mono);font-size:12px;-webkit-appearance:none;appearance:none;cursor:pointer}
 .st-box{position:relative}
 .st-box .st-count{position:absolute;right:10px;bottom:8px;margin-left:0;padding:1px 6px;border-radius:4px;background:var(--surface);color:var(--text-3);font-family:var(--font-mono);font-size:11.5px}
-.st-go{margin-left:auto}
+.st-cfoot .st-todo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-go{width:104px;height:36px;margin-left:auto}
 .st-go.is-loading{pointer-events:none;opacity:.7}
 .st-go.is-loading::before{content:"";width:12px;height:12px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:st-spin .8s linear infinite}
 @keyframes st-spin{to{transform:rotate(360deg)}}
@@ -914,7 +924,6 @@ details.st-adv[open] summary{margin-bottom:14px}
 .tk-empty{padding:72px 20px;text-align:center;color:var(--text-3);font-size:14px}
 .tk-empty .serif{display:block;font-size:30px;font-style:italic;color:var(--text-2);margin-bottom:8px}
 .tk-stats{margin:10px 0 0;font-family:var(--font-mono);font-size:11.5px;color:var(--text-3);letter-spacing:.02em}
-.tk-meta{margin-top:12px;font-family:var(--font-mono);font-size:11px;color:var(--text-3);word-break:break-all}
 .tk-raw{margin-top:22px;border:1px solid var(--line);background:var(--bg-2)}
 .tk-raw .bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-family:var(--font-mono);font-size:11px;color:var(--text-3);letter-spacing:.06em}
 .tk-raw pre{margin:0;padding:14px;max-height:360px;overflow:auto;font-family:var(--font-mono);font-size:12px;line-height:1.65;color:var(--text-2)}
@@ -987,8 +996,7 @@ html[data-theme="light"] #pcanvas{background:#0f141a}
 html[data-theme="light"] .demo-backdrop,html[data-theme="light"] .apply-backdrop{background:rgba(18,24,33,.42)}
 html[data-theme="light"] .demo-panel,html[data-theme="light"] .apply-panel,html[data-theme="light"] .ft-wx-pop{box-shadow:0 40px 100px -40px rgba(15,23,42,.35)}
 html[data-theme="light"] .ft-qr-box{box-shadow:0 16px 36px -20px rgba(15,23,42,.35);border:1px solid var(--line)}
-html[data-theme="light"] .st-chip .play{background:rgba(15,23,42,.06)}
-html[data-theme="light"] .st-chip .play:hover,html[data-theme="light"] .st-f .ops button:hover{background:rgba(15,23,42,.1)}
+html[data-theme="light"] .st-f .ops button:hover{background:rgba(15,23,42,.1)}
 html[data-theme="light"] .st-screen{background:#e9edf2}
 html[data-theme="light"] .st-screen>.vf{border-color:rgba(15,23,42,.28)}
 html[data-theme="light"] .st-card .thumb,html[data-theme="light"] .tk-thumb{background-color:#e3e8ee}
@@ -1751,9 +1759,9 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
         </div>
         <div class="st-sec" id="secAvatar">
           <div class="st-head"><span class="k">B</span><h3>数字人<small>AVATAR</small></h3>
-            <div class="r"><button class="st-switch" id="stAvatarOn" type="button" role="switch" aria-checked="false" aria-label="启用数字人"></button></div></div>
+            <div class="r"><button class="st-switch" id="stAvatarOn" type="button" role="switch" aria-checked="true" aria-label="启用数字人"></button></div></div>
           <div class="st-tip" id="stAvatarTip"></div>
-          <div class="st-avatars" id="stAvatars" hidden></div>
+          <div class="st-avatars" id="stAvatars"></div>
           <div class="st-panel" id="stCustomAvatar" hidden>
             <p>上传一张正面、清晰、光线均匀的半身或全身照（JPG / PNG / WEBP，不超过 10 MB），用作本次任务的临时数字人。</p>
             <div class="st-av-rule" role="note"><i aria-hidden="true">!</i>请上传正面无遮挡半身/全身照；侧脸、遮挡面部（口罩、墨镜、手挡）、多人合照等可能导致生成效果不佳。</div>
@@ -1767,8 +1775,7 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
         </div>
         <div class="st-sec" id="secVoice">
           <div class="st-head"><span class="k">C</span><h3>配音<small>VOICE</small></h3></div>
-          <div class="st-tip" id="stVoiceTip"></div>
-          <div class="st-chips" id="stVoices"></div>
+          <div class="st-voices" id="stVoices"></div>
           <div class="st-panel" id="stClone" hidden>
             <p>提供一段 10–30 秒本人清晰说话的录音（单人、安静环境、无背景音乐），WAV / MP3 / M4A 等格式，文件不超过 30 MB。</p>
             <label class="st-drop" data-drop="voice"><input type="file" id="stCloneFile" accept=".wav,.mp3,.m4a,.aac,.ogg,.opus,.flac,.amr,.webm,.mp4,.mov,audio/*" hidden>
@@ -1846,7 +1853,6 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
       </div>
       <p class="tk-stats" id="tkStats" hidden></p>
       <div class="tk-table" id="tkTable"></div>
-      <div class="tk-meta" id="tkPath"></div>
       <div class="tk-raw" id="tkRaw" hidden>
         <div class="bar"><span>RESPONSE · 接口返回</span><button class="btn btn-ghost btn-sm" type="button" id="tkRawClose" style="height:28px">收起</button></div>
         <pre id="tkRawPre"></pre>
@@ -2498,7 +2504,7 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
   });
 
   /* ---------- 创作台状态 ---------- */
-  const state = {mode:'free', aspect:'16:9', formats:['xmind'], durAuto:true, avatarOn:false, avatar:'f_teacher', gender:'', voice:'auto'};
+  const state = {mode:'free', aspect:'16:9', formats:['xmind'], durAuto:true, avatarOn:true, avatar:'f_teacher', gender:'', voice:'auto'};
   /* ---------- 本地上传 → 腾讯云 COS ---------- */
   const MB = 1e6;
   const LIMITS = {
@@ -2716,9 +2722,28 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
   audio.addEventListener('ended', () => { playing = null; renderVoices(); });
   audio.addEventListener('error', () => { if(playing){ playing = null; renderVoices(); toast('试听音频加载失败，请检查网络', true); } });
 
+  const VOICE_IC = {
+    auto: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="3" y="1.5" width="10" height="13" rx="1.5"/><circle cx="8" cy="9.5" r="2.5"/><path d="M8 4.3v.1" stroke-linecap="round" stroke-width="1.8"/></svg>',
+    off: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 6v4h2.5L8.5 13V3L4.5 6zM11 6.5l3 3M14 6.5l-3 3"/></svg>',
+    clone: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2"/></svg>',
+    play: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>',
+    stop: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1"/></svg>'
+  };
+  // 配音列表：与创作首页一致的行式风格（图标 + 名称/标签/说明 + 试听按钮，选中打勾）
   function renderVoices(){
-    $('stVoices').innerHTML = VOICES.filter(v => !(v.freeOnly && state.mode === 'course')).map(v => `
-      <button type="button" class="st-chip ${state.voice===v.id?'is-on':''}" data-id="${v.id}" title="${v.d || ''}" ${v.id==='off' && state.avatarOn ? 'disabled' : ''}>${v.n}${v.d ? `<span class="play ${playing===v.id?'on':''}" data-play="${v.id}" role="button" aria-label="试听${v.n}" title="试听"></span>` : ''}</button>`).join('');
+    const avatarLabel = state.avatar === 'custom' ? '自定义形象' : (avatarName[state.avatar] || '数字人');
+    const row = (id, name, desc, icon, o = {}) => `<div class="st-vo ${state.voice === id ? 'is-on' : ''}">
+      ${o.listen
+        ? `<button type="button" class="ic" data-play="${id}" aria-label="${playing === id ? '停止试听' : '试听'}${name}" title="${playing === id ? '停止试听' : '试听'}">${playing === id ? VOICE_IC.stop : VOICE_IC.play}</button>`
+        : `<span class="ic">${icon}</span>`}
+      <button type="button" class="pick" data-id="${id}" aria-pressed="${state.voice === id}" ${o.disabled ? 'disabled' : ''}><b>${name}${o.tag ? `<em>${o.tag}</em>` : ''}</b><small>${desc}</small></button>
+    </div>`;
+    $('stVoices').innerHTML =
+      `<div class="st-vo-group">${row('auto', '自动适配', state.avatarOn ? `按内容和「${avatarLabel}」自动匹配` : '按内容智能匹配音色', VOICE_IC.auto)}${state.mode === 'course' ? '' : row('off', '不配音', state.avatarOn ? '使用数字人时需要配音' : '仅保留配乐和音效，适合动效短片', VOICE_IC.off, {disabled: state.avatarOn})}</div>` +
+      `<div class="st-vo-sep">预设音色 · 点击左侧按钮可试听</div>` +
+      `<div class="st-vo-list">${VOICES.filter(v => v.d).map(v => row(v.id, v.n, v.d, '', {listen: true, tag: /female/.test(v.id) ? '女声' : '男声'})).join('')}</div>` +
+      `<div class="st-vo-sep"></div>` +
+      row('clone', '克隆我的声音', '上传 10–30 秒清晰人声录音', VOICE_IC.clone);
     $('stClone').hidden = state.voice !== 'clone';
     const lb = document.querySelector('#stCloneState [data-fop="listen"]'); if(lb) lb.textContent = playing === 'clone' ? '■' : '▶';
     renderCreate();
@@ -2740,7 +2765,6 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
     $('stGo').textContent = mind ? '生成脑图' : '生成成片';
     $('stDurTip').textContent = course ? '最短 30 秒、最长 7 分钟。自动：讲完整份课件（约每页 20–40 秒）；指定时长较短时只讲前几页。' : '最长 7 分钟，实际时长会有 ±20% 浮动。';
     $('stAvatarTip').textContent = course ? '默认课件在左、讲师在右，不遮挡课件；也可以在描述里写明位置。' : '默认以小窗出现在画面右下角；也可以在描述里写明位置。';
-    $('stVoiceTip').textContent = course ? '自动适配：根据内容匹配音色。点 ▶ 试听。' : '自动适配：讲解、科普类内容配默认女声；片头、动效、氛围短片不配音。点 ▶ 试听。';
     $('stFileTip').textContent = mind ? '可选：最多上传 1 个文件，TXT / MD ≤ 2 MB，PDF / Word / PPT ≤ 40 MB。上传后描述可留空，自动总结成脑图；也可在下方补充要求（如：只要三级、突出数据）。' : course ? '必填：上传 PPT / PPTX / PDF 主课件，保留原页面逐页讲解；还可附加其他参考素材。' : '可选：课件文档 ≤ 40 MB 最多 5 个、TXT/MD ≤ 2 MB 最多 5 个、图片 ≤ 10 MB 最多 10 张、3D 模型 ≤ 40 MB 最多 3 个、视频 ≤ 200 MB 且 ≤ 600 秒最多 1 个。';
     $('stPrompt').placeholder = mind ? '输入主题或提炼要求。例如：\n软件测试方法的分类；叶子不超过50字，树不超过5层' : course ? '补充讲解语气、受众和重点。例如：面向初二，语气亲切，结尾做一段小结。\n（可留空，默认逐页讲解课件）' : '输入要生成的内容。例如：\n讲解勾股定理，面向初二学生，配一道例题\n做一条 30 秒手机竖屏（9:16）短视频，介绍新品咖啡机的三个卖点\n把上传的文章做成 1 分钟科普视频';
     const badge = document.querySelector('#stBody .monitor-top .badge.is-aspect'); if(badge) badge.textContent = mind ? 'MINDMAP' : state.aspect;
@@ -2802,7 +2826,7 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
   $('stVoices').addEventListener('click', e => {
     const p = e.target.closest('[data-play]');
     if(p){ e.stopPropagation(); toggleAudio(p.dataset.play); return; }
-    const b = e.target.closest('.st-chip'); if(!b || b.disabled) return;
+    const b = e.target.closest('.pick'); if(!b || b.disabled) return;
     state.voice = b.dataset.id; renderVoices();
   });
   $('stPrompt').addEventListener('input', updateCount);
@@ -2868,6 +2892,7 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
     try {
       const res = await api('/api/submit', data);
       $('stTaskId').value = '';
+      createSubmitted = true;   // 提交成功后，下次回到创作首页用干净的参数开始
       toast('任务已提交：' + res.task_id);
       showTask({task_id: res.task_id, status: res.status || 'PENDING', submitted_at: new Date().toISOString(), request: data, latest_response: res});
       $('stPrompt').value = ''; updateCount();   // 提交成功后清空内容框；失败时保留，方便修改重试
@@ -3092,8 +3117,8 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
       if(win){ win.opener = null; win.location.replace(url); } else location.href = url;
     } catch(e){ if(win) win.close(); toast(e.message, true); }
   }
-  function refill(row){
-    createSubmitted = false;   // 回填的参数要保留，不在进入创作首页时重置
+  // 把任务参数同步到左侧配置区（模式 / 时长 / 数字人 / 配音 / 素材等）
+  function fillParams(row){
     const req = row.request || {};
     setMode(modeKey(req));
     if(Number(req.mode) === 3){
@@ -3125,6 +3150,10 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
     $('stAppid').value = req.appid || '';
     $('stCallback').value = req.callback_url || '';
     $('stTaskId').value = '';         // 每次提交须使用新的任务 ID
+  }
+  function refill(row){
+    createSubmitted = false;   // 回填的参数要保留，不在进入创作首页时重置
+    fillParams(row);
     if(location.hash !== '#/studio') location.hash = '#/studio';
     toast('已填入该任务的参数，可修改后重新提交');
   }
@@ -3136,7 +3165,6 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
     try {
       const data = await api('/api/history');
       rows = data.rows || [];
-      $('tkPath').textContent = 'HISTORY · ' + data.historyPath;
       renderTable();
     } catch(e){ renderTable('历史加载失败：' + e.message); }
   }
@@ -3188,7 +3216,7 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
     const b = e.target.closest('[data-op]'); if(!b) return;
     const row = rows[Number(b.dataset.row)]; if(!row) return;
     const op = b.dataset.op;
-    if(op === 'view'){ location.hash = '#/studio'; showTask(row); }
+    if(op === 'view'){ location.hash = '#/studio'; fillParams(row); showTask(row); }
     if(op === 'refill') refill(row);
     if(op === 'del') showDel(row);
   });
@@ -3326,7 +3354,7 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
   function resetParams(){
     if(playing) stopAudio();
     uploads.files = [];
-    Object.assign(state, {durAuto: true, avatarOn: false, avatar: 'f_teacher', gender: '', voice: 'auto', formats: ['xmind']});
+    Object.assign(state, {durAuto: true, avatarOn: true, avatar: 'f_teacher', gender: '', voice: 'auto', formats: ['xmind']});
     $('stDurRange').value = 105; $('stConsent').checked = false;
     $('stGender').querySelectorAll('button').forEach(x => x.classList.toggle('is-on', !x.dataset.g));
     setAspect('16:9'); syncDuration(); renderAvatars(); renderUploads();
@@ -3341,6 +3369,15 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
   function enterCreate(){
     if(createSubmitted){ createSubmitted = false; resetParams(); setMode(state.mode); }
     renderCreate();
+  }
+  // 把创作首页填好的参数同步到创作台（模式/画幅/时长/数字人/配音/素材/脑图格式/描述）
+  function syncStudioUI(){
+    setMode(state.mode);
+    setAspect(state.aspect);
+    syncDuration();
+    renderAvatars(); renderVoices(); renderUploads();
+    if(state.mode === 'mindmap') renderFmts();
+    updateCount();
   }
 
   /* 下拉面板：同一时间只开一个；点外面或按 Esc 关闭 */
@@ -3405,13 +3442,18 @@ body.create-mode .theme-tg,body.create-mode .svc{border-color:transparent}
   $('cPrompt').addEventListener('input', () => { $('stPrompt').value = $('cPrompt').value; updateCount(); });
   $('cPrompt').addEventListener('keydown', e => { if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); createGo(); } });
   $('cGo').addEventListener('click', createGo);
-  async function createGo(){
+  function createGo(){
     closePop();
     if(!$('stPrompt').value.trim()){
       if(!uploads.files.length){ toast(state.mode === 'free' ? '请先描述要生成的内容' : '请先输入内容，或' + CR_COPY[state.mode].attach, true); $('cPrompt').focus(); return; }
       if(state.mode === 'free'){ toast('请补充描述：希望用这些素材生成什么内容', true); $('cPrompt').focus(); return; }
     }
-    if(await submit()){ createSubmitted = true; if(onCreate()) location.hash = '#/studio'; }
+    try { buildPayload(); } catch(e){ toast(e.message, true); $('cPrompt').focus(); return; }
+    // 只把参数带入创作台，不在这里生成任务；由创作台的「生成成片 / 生成脑图」按钮提交
+    syncStudioUI();
+    current = null; clearTimeout(pollTimer); clearInterval(tickTimer); renderStandby();
+    location.hash = '#/studio';
+    toast(state.mode === 'mindmap' ? '参数已带入创作台，点击「生成脑图」开始生成' : '参数已带入创作台，点击「生成成片」开始生成');
   }
 
   /* ---------- 服务状态 & 初始化 ---------- */
